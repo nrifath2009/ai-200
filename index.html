@@ -101,7 +101,7 @@
   }
   .concept-block .cb-header:hover { background: var(--gray); }
   .concept-block .cb-body { padding: 0 18px; max-height: 0; overflow: hidden; transition: max-height 0.3s ease, padding 0.2s; }
-  .concept-block.open .cb-body { max-height: 4000px; padding: 14px 18px 18px; }
+  .concept-block.open .cb-body { max-height: 25000px; padding: 14px 18px 18px; }
   .concept-block .arrow { transition: transform 0.2s; font-size: 0.75rem; }
   .concept-block.open .arrow { transform: rotate(180deg); }
 
@@ -113,6 +113,19 @@
   ul.bullet-list { padding-left: 18px; margin: 8px 0; }
   ul.bullet-list li { margin: 5px 0; font-size: 0.88rem; line-height: 1.5; }
   code { background: #f0f0ef; border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-size: 0.82rem; font-family: Consolas, "Courier New", monospace; color: var(--azure-dark); }
+  pre { background: #1e1e1e; color: #e6e6e6; border: 1px solid #111; border-radius: 6px; padding: 12px 14px; margin: 10px 0; font-size: 0.8rem; line-height: 1.5; font-family: Consolas, "Courier New", monospace; overflow-x: auto; white-space: pre; }
+  pre code { background: none; border: none; padding: 0; color: inherit; font-size: inherit; }
+  .prose { font-size: 0.88rem; line-height: 1.65; margin: 8px 0; }
+  .prose strong { color: var(--azure-dark); }
+  ul.res-list { list-style: none; padding-left: 0; margin: 8px 0; }
+  ul.res-list li { padding: 7px 0 7px 24px; position: relative; font-size: 0.87rem; line-height: 1.5; border-bottom: 1px dashed var(--border); }
+  ul.res-list li:last-child { border-bottom: none; }
+  ul.res-list li::before { content: "🔗"; position: absolute; left: 0; top: 6px; font-size: 0.8rem; }
+  ul.res-list li.doc::before { content: "📄"; }
+  ul.res-list li.vid::before { content: "🎬"; }
+  ul.res-list a { color: var(--azure-blue); font-weight: 600; text-decoration: none; }
+  ul.res-list a:hover { text-decoration: underline; }
+  ul.res-list .meta { color: var(--mid); display: block; font-size: 0.8rem; margin-top: 1px; }
 
   table.ref-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.86rem; }
   table.ref-table th, table.ref-table td { text-align: left; padding: 9px 11px; border-bottom: 1px solid var(--border); vertical-align: top; }
@@ -300,32 +313,82 @@
     <div><h2>Develop containerized solutions on Azure</h2><div class="pct">20–25% of exam</div></div>
   </div>
 
+  <div class="info-box">
+    📦 This domain tests how you <strong>package, publish, host, scale, and troubleshoot</strong> containerized AI back-ends. Expect scenario questions that ask you to pick the <em>least-effort</em> compute service that still meets the requirements, plus concrete CLI/kubectl facts. The golden rule for the exam: <strong>App Service</strong> for a simple web app/API, <strong>Container Apps</strong> for serverless microservices that should scale to zero, <strong>AKS</strong> only when you genuinely need full Kubernetes control, and <strong>ACI</strong> for a single short-lived/burst container. Always pull images with a <strong>managed identity + <code>AcrPull</code></strong>, never admin credentials.
+  </div>
+
   <div class="concept-block">
-    <div class="cb-header" onclick="toggleBlock(this)">Azure Container Registry (ACR) <span class="arrow">▼</span></div>
+    <div class="cb-header" onclick="toggleBlock(this)">Azure Container Registry (ACR) &amp; cloud builds <span class="arrow">▼</span></div>
     <div class="cb-body">
-      <div class="key-term"><strong>Azure Container Registry</strong>A private, managed registry to build, store, version, and manage container images and OCI artifacts. Authenticate with Microsoft Entra ID / managed identity (preferred) instead of admin credentials.</div>
-      <div class="key-term"><strong>ACR Tasks</strong>Build and run images <em>in the cloud</em> with <code>az acr build</code> — no local Docker needed. Supports automated rebuilds on source commit, base image updates, or a schedule.</div>
-      <div class="key-term"><strong>Image tags &amp; versioning</strong>Tag images (e.g., <code>myapp:1.2.0</code>) for versioning. Enable <strong>tag immutability</strong> to prevent overwriting a published version.</div>
-      <div class="key-term"><strong>Pulling securely</strong>Container Apps / AKS / App Service authenticate to ACR with a <strong>managed identity</strong> granted the <code>AcrPull</code> role.</div>
+      <p class="prose"><strong>ACR</strong> is your private, managed registry for OCI container images and artifacts (Helm charts, etc.). It comes in three SKUs — <strong>Basic</strong>, <strong>Standard</strong>, <strong>Premium</strong> — and only <strong>Premium</strong> adds geo-replication, content trust, private endpoints, and customer-managed keys. The exam loves the <em>build-in-the-cloud</em> story: with <strong>ACR Tasks</strong> you never need a local Docker daemon — <code>az acr build</code> uploads your build context, builds server-side, and pushes the tagged image in one step.</p>
+      <pre><code># Build &amp; push in the cloud — no local Docker required
+az acr build --registry myregistry --image inference-api:1.2.0 .
+
+# Quick login (dev) — but prefer identity-based auth below
+az acr login --name myregistry</code></pre>
+      <p class="prose">ACR Tasks can also <strong>auto-rebuild</strong> on a <em>git commit</em>, a <em>base-image update</em> (e.g., a patched <code>python:3.12-slim</code>), or a <em>schedule</em> — useful to keep AI images patched. Multi-step tasks (<code>acr-task.yaml</code>) can build, test, and push as a pipeline.</p>
+      <div class="key-term"><strong>Authentication — the exam's "correct" answer</strong>Disable the <strong>admin account</strong>. Have Container Apps / AKS / App Service authenticate with a <strong>managed identity</strong> granted the built-in <code>AcrPull</code> role on the registry. Never embed registry username/password in code or manifests.</div>
+      <div class="key-term"><strong>Tags &amp; immutability</strong>Tag for versioning (<code>myapp:1.2.0</code>) plus a moving <code>:latest</code>. Enable <strong>tag immutability / locked tags</strong> to stop a published version from being overwritten — critical for reproducible AI deployments.</div>
+      <div class="key-term"><strong>ImagePullBackOff</strong>The classic failure. It means the runtime can't pull the image: wrong image/tag, or the identity lacks <code>AcrPull</code>. Check the role assignment and the exact <code>registry/image:tag</code>.</div>
     </div>
   </div>
 
   <div class="concept-block">
-    <div class="cb-header" onclick="toggleBlock(this)">Hosting: App Service for Containers <span class="arrow">▼</span></div>
+    <div class="cb-header" onclick="toggleBlock(this)">Choosing the right compute host ⭐ <span class="arrow">▼</span></div>
     <div class="cb-body">
-      <div class="key-term"><strong>App Service (containers)</strong>Run a single container (or Docker Compose multi-container) as a managed web app with built-in scaling, TLS, and deployment slots.</div>
-      <div class="key-term"><strong>Environment variables &amp; secrets</strong>Supplied as <strong>application settings</strong> (exposed as env vars in the container). Reference secrets securely with <strong>Key Vault references</strong> rather than hard-coding them.</div>
+      <p class="prose">This decision table is the single most-tested idea in the domain. Read the scenario for keywords: "<em>scale to zero</em>" → Container Apps; "<em>full control / node pools / custom controllers / service mesh</em>" → AKS; "<em>simple web app / deployment slots</em>" → App Service; "<em>single short-lived burst container</em>" → ACI.</p>
+      <table class="ref-table">
+        <thead><tr><th>Option</th><th>Best for</th><th>Scale to zero?</th><th>Ops effort</th><th>Deploy with</th></tr></thead>
+        <tbody>
+          <tr><td><strong>App Service (containers)</strong></td><td>Single web app / API, slots, easy TLS &amp; custom domains</td><td>No (always-on instance)</td><td>Low</td><td>Image ref + app settings</td></tr>
+          <tr><td><strong>Container Apps (ACA)</strong></td><td>Serverless microservices, event-driven workers, HTTP APIs</td><td><strong>Yes</strong> (KEDA, min replicas 0)</td><td>Low</td><td>Image + ingress + scale rules</td></tr>
+          <tr><td><strong>AKS</strong></td><td>Full Kubernetes: node pools, networking, controllers, mesh</td><td>Yes (with KEDA add-on / scalers)</td><td>High</td><td><code>kubectl apply -f</code> / Helm</td></tr>
+          <tr><td><strong>Container Instances (ACI)</strong></td><td>One isolated, short-lived/burst container or job</td><td>n/a (per-second billing)</td><td>Very low</td><td><code>az container create</code></td></tr>
+        </tbody>
+      </table>
+      <div class="key-term"><strong>App Service for containers</strong>Run a single container (or multi-container) as a managed web app with built-in scaling, TLS, slots, and easy auth. Settings arrive as <strong>app settings</strong> (env vars); reference secrets via <strong>Key Vault references</strong> — never hard-code.</div>
+      <div class="key-term"><strong>Deployment slots</strong>Staging slots let you warm up and <strong>swap</strong> into production with near-zero downtime — App Service's blue/green answer.</div>
     </div>
   </div>
 
   <div class="concept-block">
-    <div class="cb-header" onclick="toggleBlock(this)">Container orchestration: Container Apps &amp; AKS ⭐ <span class="arrow">▼</span></div>
+    <div class="cb-header" onclick="toggleBlock(this)">Azure Container Apps: revisions, ingress &amp; KEDA ⭐ <span class="arrow">▼</span></div>
     <div class="cb-body">
-      <div class="key-term"><strong>Azure Container Apps (ACA)</strong>Serverless container platform built on Kubernetes + KEDA + Dapr + Envoy. You manage apps, not clusters. Supports ingress, microservices, and <strong>scale to zero</strong>.</div>
-      <div class="key-term"><strong>Revisions</strong>Each change creates an immutable <strong>revision</strong>. Use revisions for blue/green and <strong>traffic splitting</strong> (e.g., 80/20) and to roll back to a previous version.</div>
-      <div class="key-term"><strong>KEDA event-driven scaling</strong>Kubernetes Event-driven Autoscaling scales replicas based on event sources — queue length (Service Bus / Storage Queue), HTTP traffic, CPU/memory, custom metrics. Enables scale-to-zero when idle.</div>
-      <div class="key-term"><strong>Azure Kubernetes Service (AKS)</strong>Managed Kubernetes for full control. Deploy with <strong>manifest files</strong> using <code>kubectl apply -f deployment.yaml</code>. Core objects: Deployment, Service, Ingress, ConfigMap, Secret.</div>
-      <div class="key-term"><strong>Expose a workload (AKS)</strong>A <code>Service</code> of type <code>LoadBalancer</code> (or an Ingress controller) exposes a Deployment to traffic.</div>
+      <p class="prose"><strong>Container Apps (ACA)</strong> is a serverless platform built on Kubernetes + <strong>KEDA</strong> (autoscaling) + <strong>Dapr</strong> (microservice building blocks) + <strong>Envoy</strong> (ingress) — but you manage <em>apps</em>, not a cluster. Apps run inside a <strong>Container Apps environment</strong> (shared network + Log Analytics workspace boundary).</p>
+      <div class="key-term"><strong>Revisions</strong>Every config/image change creates an immutable <strong>revision</strong>. Run multiple active revisions and assign <strong>traffic weights</strong> (e.g., 80/20) for blue/green, canary, and A/B testing. Roll back instantly by shifting traffic back to a known-good revision.</div>
+      <div class="key-term"><strong>Ingress</strong><strong>External</strong> ingress = public HTTPS endpoint; <strong>internal</strong> ingress = reachable only inside the environment (with DNS-based service discovery between apps). ACA terminates TLS for you.</div>
+      <div class="key-term"><strong>KEDA scale rules</strong>Scale on HTTP concurrency, CPU/memory, or an <em>event source</em> — Service Bus queue length, Storage queue depth, Event Hubs, etc. Set <code>minReplicas: 0</code> to <strong>scale to zero</strong> and pay nothing when idle (the defining ACA feature vs App Service).</div>
+      <pre><code># Scale a worker on Service Bus queue depth, idle to zero
+az containerapp create \
+  --name worker --environment myenv \
+  --image myregistry.azurecr.io/worker:1.0 \
+  --min-replicas 0 --max-replicas 20 \
+  --scale-rule-name sb-queue \
+  --scale-rule-type azure-servicebus \
+  --scale-rule-metadata queueName=jobs messageCount=5</code></pre>
+    </div>
+  </div>
+
+  <div class="concept-block">
+    <div class="cb-header" onclick="toggleBlock(this)">Azure Kubernetes Service (AKS) essentials <span class="arrow">▼</span></div>
+    <div class="cb-body">
+      <p class="prose"><strong>AKS</strong> gives full Kubernetes control: Azure manages the control plane (free); you pay for and manage the worker <strong>node pools</strong>. You deploy declarative <strong>manifests</strong> with <code>kubectl apply</code>. Know the core objects and how a workload gets exposed.</p>
+      <table class="ref-table">
+        <thead><tr><th>Object</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Deployment</strong></td><td>Declares pods + replica count; rolling updates &amp; rollback</td></tr>
+          <tr><td><strong>Service (ClusterIP / LoadBalancer)</strong></td><td>Stable network endpoint; <code>LoadBalancer</code> exposes externally</td></tr>
+          <tr><td><strong>Ingress</strong></td><td>HTTP(S) routing/host rules via an ingress controller</td></tr>
+          <tr><td><strong>ConfigMap / Secret</strong></td><td>Non-secret config / sensitive values injected as env or files</td></tr>
+        </tbody>
+      </table>
+      <pre><code>kubectl apply -f deployment.yaml          # deploy/update workload
+kubectl scale deployment api --replicas=5 # change replica count
+kubectl get pods                          # list pods &amp; status
+kubectl logs &lt;pod&gt;                         # container stdout/stderr
+kubectl describe pod &lt;pod&gt;                 # scheduling / image-pull errors
+kubectl get events                        # cluster-level events</code></pre>
+      <div class="key-term"><strong>Workload identity</strong>Use <strong>Microsoft Entra Workload ID</strong> to give pods a managed identity for Key Vault / Cosmos DB access — no secrets in the cluster. Pair AKS with ACR via <code>az aks update --attach-acr</code> for seamless <code>AcrPull</code>.</div>
     </div>
   </div>
 
@@ -335,13 +398,39 @@
       <table class="ref-table">
         <thead><tr><th>Need</th><th>Command / tool</th></tr></thead>
         <tbody>
-          <tr><td>View pod logs (AKS)</td><td><code>kubectl logs &lt;pod&gt;</code></td></tr>
-          <tr><td>See why a pod won't start</td><td><code>kubectl describe pod &lt;pod&gt;</code> &amp; <code>kubectl get events</code></td></tr>
-          <tr><td>List pods / status</td><td><code>kubectl get pods</code></td></tr>
-          <tr><td>Container Apps logs</td><td>Log streaming + <strong>Log Analytics</strong> (Container Apps environment)</td></tr>
+          <tr><td>View pod logs (AKS)</td><td><code>kubectl logs &lt;pod&gt;</code> (add <code>-f</code> to stream, <code>--previous</code> for a crashed container)</td></tr>
+          <tr><td>Pod stuck Pending / won't start</td><td><code>kubectl describe pod &lt;pod&gt;</code> &amp; <code>kubectl get events</code></td></tr>
+          <tr><td><code>ImagePullBackOff</code></td><td>Wrong image/tag or missing <code>AcrPull</code> — verify identity + image ref</td></tr>
+          <tr><td><code>CrashLoopBackOff</code></td><td>App exits on start — read logs &amp; <code>--previous</code> logs; check config/secrets</td></tr>
+          <tr><td>Container Apps logs</td><td>Console/system log streaming + <strong>Log Analytics</strong> (<code>ContainerAppConsoleLogs_CL</code> table, query with KQL)</td></tr>
           <tr><td>Cluster-wide metrics (AKS)</td><td>Container Insights (Azure Monitor)</td></tr>
         </tbody>
       </table>
+    </div>
+  </div>
+
+  <div class="tip-card">
+    <h4>⚠️ Exam trap — "scale to zero"</h4>
+    Any wording about paying nothing when idle, bursty/intermittent traffic, or "serverless containers" points to <strong>Container Apps with <code>minReplicas: 0</code></strong> — not App Service (always-on) and not AKS (a managed but always-running cluster). Conversely, "need a service mesh / custom CRDs / node pool GPUs / fine-grained networking" = <strong>AKS</strong>.
+  </div>
+
+  <div class="tip-card">
+    <h4>⚠️ Watch out — build vs run vs store</h4>
+    <strong><code>az acr build</code></strong> = build the image in the cloud (ACR Tasks). <strong><code>az acr login</code></strong> = authenticate the Docker CLI. <strong><code>kubectl apply -f</code></strong> = deploy to AKS. <strong><code>func ... publish</code></strong> = deploy a Function. The exam mixes these in distractors — match the verb to the goal.
+  </div>
+
+  <div class="concept-block">
+    <div class="cb-header" onclick="toggleBlock(this)">📚 Learn more — official docs, videos &amp; blogs <span class="arrow">▼</span></div>
+    <div class="cb-body">
+      <ul class="res-list">
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/container-registry/container-registry-tasks-overview" target="_blank" rel="noopener">Automate container builds with ACR Tasks</a><span class="meta">az acr build, triggers on commit / base-image / schedule</span></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/container-registry/" target="_blank" rel="noopener">Azure Container Registry documentation</a><span class="meta">SKUs, tag immutability, identity-based pull</span></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/container-apps/overview" target="_blank" rel="noopener">Azure Container Apps overview</a><span class="meta">Revisions, ingress, KEDA scale-to-zero, Dapr</span></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/aks/what-is-aks" target="_blank" rel="noopener">What is Azure Kubernetes Service (AKS)?</a><span class="meta">Control plane, node pools, core concepts</span></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/aks/core-aks-concepts" target="_blank" rel="noopener">AKS core concepts</a><span class="meta">Deployments, Services, Ingress, ConfigMaps/Secrets</span></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/training/modules/implement-azure-container-apps/" target="_blank" rel="noopener">Training: Implement Azure Container Apps</a><span class="meta">Hands-on Microsoft Learn module</span></li>
+        <li class="vid"><a href="https://www.youtube.com/channel/UCpIn7ox7j7bH_OFj7tYouOQ" target="_blank" rel="noopener">John Savill's Technical Training (YouTube)</a><span class="meta">Search "Container Apps" / "AKS" deep-dive videos</span></li>
+      </ul>
     </div>
   </div>
 </div>
@@ -353,35 +442,142 @@
     <div><h2>AI solutions with Azure data management services</h2><div class="pct">25–30% of exam ⭐ Largest Domain</div></div>
   </div>
 
+  <div class="info-box">
+    🗄️ The <strong>largest domain</strong> — and <strong>vector search is everywhere</strong>. You must know how to enable and query vectors in all three stores and pick the right one: <strong>Cosmos DB for NoSQL</strong> (JSON documents + integrated vectors + change feed), <strong>Azure Database for PostgreSQL flexible server + pgvector</strong> (relational + vectors + rich SQL filtering for RAG), and <strong>Azure Managed Redis</strong> (ultra-low-latency in-memory cache + vectors). Beyond vectors, master <strong>RUs, partition keys, consistency levels, indexing policy, TTL, and the change feed</strong> for Cosmos DB. This is where careful reading of the scenario earns the most points.
+  </div>
+
   <div class="concept-block">
-    <div class="cb-header" onclick="toggleBlock(this)">Azure Cosmos DB for NoSQL ⭐ <span class="arrow">▼</span></div>
+    <div class="cb-header" onclick="toggleBlock(this)">Which data store for which AI workload? ⭐ <span class="arrow">▼</span></div>
     <div class="cb-body">
-      <div class="key-term"><strong>SDK &amp; queries</strong>Connect with the language SDK and run SQL queries. Use <strong>parameterized queries</strong> to avoid injection. A <strong>point read</strong> (<code>ReadItem</code> by <em>id + partition key</em>) is the cheapest, fastest operation.</div>
-      <div class="key-term"><strong>Request Units (RUs)</strong>The currency of throughput — every operation costs RUs. Optimize by choosing a good <strong>partition key</strong>, avoiding cross-partition queries, and tuning indexing.</div>
-      <div class="key-term"><strong>Indexing policy</strong>By default all paths are indexed. <strong>Exclude</strong> paths you never filter on to lower RU charge and write cost; include only what you query.</div>
-      <div class="key-term"><strong>Consistency levels</strong>Strong → Bounded staleness → Session (default) → Consistent prefix → Eventual. Stronger = higher latency/RU; <strong>Session</strong> gives read-your-own-writes per session and is the common default.</div>
-      <div class="key-term"><strong>Vector search</strong>Enable a <strong>vector indexing policy</strong> on a container, store embeddings on items, and query nearest neighbors with the <code>VectorDistance()</code> function for semantic retrieval.</div>
-      <div class="key-term"><strong>Change feed</strong>A persistent, ordered record of <strong>creates and updates</strong> (not deletes). Use the <strong>change feed processor</strong> (with a lease container) to react to new/changed items — e.g., to generate embeddings downstream.</div>
+      <table class="ref-table">
+        <thead><tr><th>Store</th><th>Data model</th><th>Vector search</th><th>Pick it when…</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Cosmos DB for NoSQL</strong></td><td>Schema-flexible JSON documents</td><td>Integrated vector index + <code>VectorDistance()</code></td><td>Global scale, JSON docs, react to changes (change feed), low-latency point reads</td></tr>
+          <tr><td><strong>PostgreSQL + pgvector</strong></td><td>Relational (SQL)</td><td><code>vector(n)</code> + HNSW/IVFFlat + <code>&lt;=&gt;</code></td><td>RAG needing rich <code>WHERE</code>/<code>JOIN</code> metadata filters alongside similarity</td></tr>
+          <tr><td><strong>Azure Managed Redis</strong></td><td>In-memory key/value + modules</td><td>Vector sets / RediSearch KNN</td><td>Sub-millisecond cache, session/semantic cache, hot embeddings</td></tr>
+        </tbody>
+      </table>
+      <p class="prose">All three authenticate best with a <strong>managed identity + RBAC</strong> (Cosmos DB and Redis support Entra-based data-plane roles), avoiding stored keys.</p>
     </div>
   </div>
 
   <div class="concept-block">
-    <div class="cb-header" onclick="toggleBlock(this)">Azure Database for PostgreSQL (pgvector) ⭐ <span class="arrow">▼</span></div>
+    <div class="cb-header" onclick="toggleBlock(this)">Azure Cosmos DB for NoSQL — RU, partitioning, consistency ⭐ <span class="arrow">▼</span></div>
     <div class="cb-body">
-      <div class="key-term"><strong>pgvector extension</strong>Adds the <code>vector</code> data type and similarity operators. Store embeddings in a <code>vector(n)</code> column where <em>n</em> = embedding dimensions.</div>
-      <div class="key-term"><strong>Vector indexes: HNSW vs IVFFlat</strong><strong>HNSW</strong> = fast, high-recall approximate nearest neighbor, more memory, slower build. <strong>IVFFlat</strong> = smaller/faster to build, needs training data, slightly lower recall. Both speed up similarity search vs a full scan.</div>
-      <div class="key-term"><strong>RAG with metadata filtering</strong>Combine vector similarity (<code>&lt;=&gt;</code> distance) with SQL <code>WHERE</code> filters on metadata columns to retrieve grounded, relevant context for retrieval-augmented generation.</div>
-      <div class="key-term"><strong>Resource sizing</strong>Vector workloads are memory-heavy — size compute/memory so the index fits in RAM; provision storage/IOPS for throughput.</div>
-      <div class="key-term"><strong>Connection optimization</strong>Use <strong>connection pooling</strong> (e.g., PgBouncer / built-in pooling) to improve throughput and reduce per-request connection latency.</div>
+      <p class="prose"><strong>Request Units (RU/s)</strong> are the currency of throughput — every read, write, and query consumes RUs. The biggest lever on cost and latency is the <strong>partition key</strong>: choose a property with high cardinality and even access so queries stay <em>single-partition</em>. A <strong>point read</strong> (<code>read_item(id, partition_key)</code>) is the cheapest possible operation (~1 RU for a 1 KB item) — far cheaper than a query. Cross-partition queries fan out and cost the most.</p>
+      <pre><code># Python SDK — point read (cheapest) vs parameterized query
+item = container.read_item(item="doc-42", partition_key="tenant-7")
+
+q = "SELECT * FROM c WHERE c.tenantId = @t AND c.status = @s"
+items = container.query_items(
+    query=q,
+    parameters=[{"name":"@t","value":"tenant-7"},
+                {"name":"@s","value":"active"}],
+    enable_cross_partition_query=False)  # keep it single-partition</code></pre>
+      <div class="key-term"><strong>Parameterized queries</strong>Always bind user input with parameters — prevents injection and improves plan reuse.</div>
+      <div class="key-term"><strong>Indexing policy</strong>By default <em>every</em> path is indexed, which inflates write RU. For write-heavy containers, <strong>exclude</strong> paths you never filter/sort on and include only what you query.</div>
+      <table class="ref-table">
+        <thead><tr><th>Consistency level</th><th>Guarantee</th><th>Latency / RU cost</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Strong</strong></td><td>Linearizable — always the latest committed write</td><td>Highest</td></tr>
+          <tr><td><strong>Bounded staleness</strong></td><td>Lag bounded by K versions / T time</td><td>High</td></tr>
+          <tr><td><strong>Session</strong> (default)</td><td>Read-your-writes &amp; monotonic <em>within a session</em></td><td>Moderate — best balance</td></tr>
+          <tr><td><strong>Consistent prefix</strong></td><td>Reads never see out-of-order writes</td><td>Low</td></tr>
+          <tr><td><strong>Eventual</strong></td><td>No ordering guarantee; converges eventually</td><td>Lowest</td></tr>
+        </tbody>
+      </table>
+      <div class="key-term"><strong>TTL (Time to Live)</strong>Set a container default or per-item <code>ttl</code> (seconds) to auto-expire/delete items (great for caches/transient data). <code>ttl = -1</code> means "on but no expiry by default"; a missing/0 setting means TTL off.</div>
     </div>
   </div>
 
   <div class="concept-block">
-    <div class="cb-header" onclick="toggleBlock(this)">Azure Managed Redis <span class="arrow">▼</span></div>
+    <div class="cb-header" onclick="toggleBlock(this)">Cosmos DB vector search &amp; change feed ⭐ <span class="arrow">▼</span></div>
     <div class="cb-body">
-      <div class="key-term"><strong>Caching</strong>Cache expensive results (e.g., model outputs, DB reads) for low-latency reuse. The <strong>cache-aside</strong> pattern: check cache → on miss, load from source and populate cache.</div>
-      <div class="key-term"><strong>Expiration &amp; invalidation</strong>Set TTL with <code>EXPIRE</code> / <code>SET ... EX</code> so stale data ages out. Invalidate explicitly (delete the key) when the underlying data changes.</div>
-      <div class="key-term"><strong>Vector indexing</strong>Use Redis vector search to index embeddings and run similarity queries — a fast in-memory option for semantic retrieval.</div>
+      <p class="prose">To do semantic search, enable the <strong>Vector Search</strong> feature, add a <strong>vector embedding policy</strong> (path, data type, distance function, dimensions) plus a <strong>vector index</strong> on the container, store the embedding array on each item, then rank with the <code>VectorDistance()</code> system function. <strong>Always include <code>TOP N</code> with an <code>ORDER BY VectorDistance(...)</code></strong> — without it the query scans far more and costs more RUs.</p>
+      <pre><code>SELECT TOP 5 c.id, c.title,
+       VectorDistance(c.embedding, @queryVec) AS score
+FROM c
+WHERE c.tenantId = @tenant          -- combine filters with similarity
+ORDER BY VectorDistance(c.embedding, @queryVec)</code></pre>
+      <table class="ref-table">
+        <thead><tr><th>Vector index type</th><th>Behavior</th></tr></thead>
+        <tbody>
+          <tr><td><strong>flat</strong></td><td>Brute-force, 100% recall, fine for small sets (≤ a few thousand)</td></tr>
+          <tr><td><strong>quantizedFlat</strong></td><td>Compressed brute-force — lower storage, near-100% recall</td></tr>
+          <tr><td><strong>diskANN</strong></td><td>Approximate, scales to very large vector sets with low latency</td></tr>
+        </tbody>
+      </table>
+      <div class="key-term"><strong>Change feed</strong>A persistent, ordered log of <strong>creates and updates</strong> (deletes are <em>not</em> included by default). Consume it to react to data changes — e.g., generate embeddings or push to a search index. The <strong>change feed processor</strong> tracks progress/checkpoints in a <strong>lease container</strong>; the <strong>Functions Cosmos DB trigger</strong> wraps this for you.</div>
+      <div class="key-term"><strong>Don't poll</strong>To react to new/updated items, use the change feed — never a timer that scans the whole container (expensive and slow).</div>
+    </div>
+  </div>
+
+  <div class="concept-block">
+    <div class="cb-header" onclick="toggleBlock(this)">Azure Database for PostgreSQL + pgvector ⭐ <span class="arrow">▼</span></div>
+    <div class="cb-body">
+      <p class="prose">On <strong>Azure Database for PostgreSQL flexible server</strong>, the extension is referred to as <em>pgvector</em> but its actual name is <code>vector</code> — you must <strong>allow-list</strong> it (<code>azure.extensions</code> server parameter) and then <code>CREATE EXTENSION vector;</code> in <em>each</em> database. Store embeddings in a <code>vector(n)</code> column where <em>n</em> matches your model's dimensions (e.g., 1536 for <code>text-embedding-3-small</code>).</p>
+      <pre><code>CREATE EXTENSION IF NOT EXISTS vector;
+ALTER TABLE docs ADD COLUMN embedding vector(1536);
+
+-- HNSW index for fast, high-recall ANN
+CREATE INDEX ON docs USING hnsw (embedding vector_cosine_ops);
+
+-- RAG retrieval: metadata filter + similarity ranking
+SELECT id, content
+FROM docs
+WHERE category = 'finance'              -- SQL metadata filter
+ORDER BY embedding &lt;=&gt; $1               -- cosine distance operator
+LIMIT 5;</code></pre>
+      <table class="ref-table">
+        <thead><tr><th>Index</th><th>Build cost</th><th>Memory</th><th>Recall</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><strong>HNSW</strong></td><td>Slower</td><td>Higher</td><td>High</td><td>Default choice; tune <code>m</code> / <code>ef_search</code>; no training needed</td></tr>
+          <tr><td><strong>IVFFlat</strong></td><td>Faster</td><td>Lower</td><td>Slightly lower</td><td>Needs representative data to train <code>lists</code></td></tr>
+        </tbody>
+      </table>
+      <p class="prose">Distance operators: <code>&lt;=&gt;</code> cosine, <code>&lt;-&gt;</code> L2/Euclidean, <code>&lt;#&gt;</code> inner product — match the operator to how the embeddings were trained.</p>
+      <div class="key-term"><strong>Sizing &amp; pooling</strong>Vector search is memory-bound — size compute/RAM so the index fits in memory, and provision storage/IOPS. Use <strong>connection pooling</strong> (built-in <strong>PgBouncer</strong>) so high-concurrency apps reuse connections instead of opening one per request.</div>
+    </div>
+  </div>
+
+  <div class="concept-block">
+    <div class="cb-header" onclick="toggleBlock(this)">Azure Managed Redis — caching &amp; vectors <span class="arrow">▼</span></div>
+    <div class="cb-body">
+      <p class="prose"><strong>Azure Managed Redis</strong> is the next-gen managed Redis (Redis Enterprise engine) for sub-millisecond caching and in-memory vector search. The exam's favorite pattern is <strong>cache-aside</strong>: check the cache, on a miss load from the source, populate the cache, return the value.</p>
+      <pre><code># cache-aside (lazy loading)
+val = redis.get(key)
+if val is None:                 # miss
+    val = load_from_db(key)     # expensive source call
+    redis.set(key, val, ex=300) # populate with a 5-min TTL
+return val</code></pre>
+      <div class="key-term"><strong>TTL &amp; invalidation</strong>Bound staleness with a <strong>TTL</strong> (<code>SET key val EX 300</code> / <code>EXPIRE</code>). When the underlying record changes, explicitly <strong>invalidate</strong> (delete/refresh) the key — Redis does not auto-sync with your database.</div>
+      <div class="key-term"><strong>Vector / semantic cache</strong>Use Redis vector indexing (KNN) to store embeddings for fast in-memory similarity search, or as a <strong>semantic cache</strong> that returns a cached LLM answer when a new prompt is similar enough.</div>
+      <div class="key-term"><strong>Eviction</strong>When memory fills, an eviction policy (e.g., <code>allkeys-lru</code>) drops keys. Pick a policy that matches cache vs. durable-store usage.</div>
+    </div>
+  </div>
+
+  <div class="tip-card">
+    <h4>⚠️ Exam trap — point read vs query</h4>
+    If you know the <strong>id and partition key</strong>, the correct, cheapest answer is a <strong>point read</strong>, not a SQL query. "High RU on a simple lookup" usually means someone used a query (or a cross-partition query) where a point read would do. And remember: lowering consistency reduces RU/latency but never replaces a good <strong>partition key</strong>.
+  </div>
+
+  <div class="tip-card">
+    <h4>⚠️ Watch out — change feed excludes deletes</h4>
+    The change feed captures <strong>inserts and updates only</strong>; deletes don't appear by default (use a soft-delete flag + TTL if you must track them). To process new items, reach for the <strong>change feed processor / Functions Cosmos DB trigger</strong> — never timer-based polling of the whole container.
+  </div>
+
+  <div class="concept-block">
+    <div class="cb-header" onclick="toggleBlock(this)">📚 Learn more — official docs, videos &amp; blogs <span class="arrow">▼</span></div>
+    <div class="cb-body">
+      <ul class="res-list">
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/vector-search" target="_blank" rel="noopener">Cosmos DB for NoSQL — integrated vector store</a><span class="meta">Embedding policy, vector index types, enabling the feature</span></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/query/vectordistance" target="_blank" rel="noopener">VectorDistance() system function reference</a><span class="meta">Query shape, distance functions, TOP N guidance</span></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-use-pgvector" target="_blank" rel="noopener">Vector search on Azure Database for PostgreSQL (pgvector)</a><span class="meta">Allow-list, CREATE EXTENSION vector, HNSW/IVFFlat, operators</span></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-optimize-performance-pgvector" target="_blank" rel="noopener">Optimize pgvector performance</a><span class="meta">Index tuning, memory sizing, partitioning</span></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/training/modules/implement-vector-search-azure-database-postgresql/" target="_blank" rel="noopener">Training: Implement vector search with PostgreSQL</a><span class="meta">Hands-on RAG retrieval module</span></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/vector-database" target="_blank" rel="noopener">Cosmos DB as a vector database</a><span class="meta">RAG patterns &amp; integrated vector store concepts</span></li>
+        <li class="vid"><a href="https://www.youtube.com/channel/UCpIn7ox7j7bH_OFj7tYouOQ" target="_blank" rel="noopener">John Savill's Technical Training (YouTube)</a><span class="meta">Search "Cosmos DB" / "vector" deep-dive videos</span></li>
+      </ul>
     </div>
   </div>
 </div>
@@ -393,35 +589,110 @@
     <div><h2>Connect to and consume Azure services</h2><div class="pct">20–25% of exam</div></div>
   </div>
 
+  <div class="info-box">
+    🔌 This domain is about wiring services together with <strong>messaging, eventing, and serverless</strong>. The single most-tested distinction is <strong>messages (Service Bus) vs events (Event Grid) vs streams (Event Hubs)</strong> — let the scenario's wording decide. You also need <strong>Azure Functions</strong> cold: exactly one <strong>trigger</strong> per function, optional input/output <strong>bindings</strong>, and the right <strong>hosting plan</strong>. Authenticate to all of these with a <strong>managed identity</strong>, not connection-string keys, wherever possible.
+  </div>
+
+  <div class="concept-block">
+    <div class="cb-header" onclick="toggleBlock(this)">Messages vs Events vs Streams — pick the right service ⭐ <span class="arrow">▼</span></div>
+    <div class="cb-body">
+      <table class="ref-table">
+        <thead><tr><th>Service</th><th>Carries</th><th>Model</th><th>Use when…</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Service Bus</strong></td><td><em>Messages</em> (commands / work)</td><td>Queue &amp; pub/sub broker; pull</td><td>Reliable async work, ordering (sessions), transactions, dedup, DLQ</td></tr>
+          <tr><td><strong>Event Grid</strong></td><td><em>Events</em> ("it happened")</td><td>Pub/sub distribution; push (&amp; pull)</td><td>React to discrete state changes (Blob Created, custom events), fan-out with filters</td></tr>
+          <tr><td><strong>Event Hubs</strong></td><td><em>Event stream</em> (telemetry)</td><td>High-throughput ingestion; partitioned log</td><td>Millions of events/sec, replay, streaming analytics, IoT/log pipelines</td></tr>
+        </tbody>
+      </table>
+      <p class="prose">They're often <strong>complementary</strong>: Event Grid can notify a Function, which drops a <em>command</em> on a Service Bus queue for reliable downstream processing. Keyword cheats: "<em>process work reliably / in order / transactions</em>" → Service Bus; "<em>react when X happens</em>" → Event Grid; "<em>millions of telemetry events / stream</em>" → Event Hubs.</p>
+    </div>
+  </div>
+
   <div class="concept-block">
     <div class="cb-header" onclick="toggleBlock(this)">Azure Service Bus (messaging) <span class="arrow">▼</span></div>
     <div class="cb-body">
-      <div class="key-term"><strong>Queues</strong>Reliable, decoupled, async back-end processing — one consumer group pulls work. Ideal for offloading long-running AI jobs.</div>
-      <div class="key-term"><strong>Topics &amp; subscriptions</strong>Publish/subscribe <strong>fan-out</strong>: one message → many subscriptions. Apply <strong>subscription filters</strong> (SQL/correlation rules) to route selectively.</div>
-      <div class="key-term"><strong>Dead-letter queue (DLQ)</strong>A sub-queue holding messages that can't be processed (max delivery count exceeded, TTL expired, explicit dead-lettering). Inspect the DLQ to handle "poison" messages.</div>
-      <div class="key-term"><strong>Peek-lock vs receive-and-delete</strong>Peek-lock locks a message while processing, then you complete/abandon it (at-least-once). Receive-and-delete removes it immediately (at-most-once).</div>
-      <div class="key-term"><strong>Sessions</strong>Enable FIFO/ordered processing and stateful handling of related messages.</div>
+      <p class="prose"><strong>Service Bus</strong> is an enterprise message broker. Use <strong>queues</strong> for point-to-point async work (one logical consumer set pulls items) and <strong>topics + subscriptions</strong> for pub/sub fan-out, where each subscription gets its own copy filtered by rules.</p>
+      <div class="key-term"><strong>Peek-lock vs receive-and-delete</strong><strong>Peek-lock</strong> (default) locks the message while you process, then you <code>complete</code> (remove) or <code>abandon</code> (release for retry) — <em>at-least-once</em>, safe if a consumer crashes. <strong>Receive-and-delete</strong> removes on receive — <em>at-most-once</em>, faster but lossy on failure.</div>
+      <div class="key-term"><strong>Dead-letter queue (DLQ)</strong>A built-in sub-queue for "poison" messages: those exceeding <strong>MaxDeliveryCount</strong>, expiring (TTL), failing filter evaluation, or explicitly dead-lettered. Inspect/replay the DLQ to recover — you can't process out of it directly without moving messages back.</div>
+      <div class="key-term"><strong>Sessions (FIFO)</strong>Group related messages by <code>SessionId</code> for ordered, stateful processing — required when order matters per entity (e.g., per customer).</div>
+      <div class="key-term"><strong>Subscription filters</strong>SQL or correlation filters route only matching messages to a subscription (e.g., <code>label = 'urgent'</code>).</div>
+      <div class="key-term"><strong>Duplicate detection</strong>Enable to discard messages with a repeated <code>MessageId</code> within a window — exactly-once-ish ingestion.</div>
     </div>
   </div>
 
   <div class="concept-block">
     <div class="cb-header" onclick="toggleBlock(this)">Azure Event Grid (eventing) <span class="arrow">▼</span></div>
     <div class="cb-body">
-      <div class="key-term"><strong>Event-driven routing</strong>Lightweight, push-based event distribution. Sources (Blob created, custom topics, etc.) emit events; <strong>event subscriptions</strong> deliver them to handlers (Functions, webhooks, Service Bus, queues).</div>
-      <div class="key-term"><strong>Filters</strong>Route events with subject prefixes/suffixes and event-type filters or advanced filters, so each handler only gets relevant events.</div>
-      <div class="key-term"><strong>Custom topics &amp; events</strong>Publish your own application events to a custom topic. Supports the Event Grid schema and <strong>CloudEvents</strong>.</div>
-      <div class="key-term"><strong>Retries &amp; dead-lettering</strong>Failed deliveries retry with exponential backoff; undeliverable events can be sent to a <strong>dead-letter</strong> storage location.</div>
-      <div class="key-term"><strong>Service Bus vs Event Grid</strong>Service Bus = <em>messages</em> (commands/work to process, ordering, transactions). Event Grid = <em>events</em> (reactive notifications, "something happened"). Event Hubs = high-volume telemetry streaming.</div>
+      <p class="prose"><strong>Event Grid</strong> is a lightweight, fully managed pub/sub event router. Sources (Blob Storage, Resource events, your own <strong>custom topics</strong>) emit events; <strong>event subscriptions</strong> deliver them to handlers (Functions, Webhooks, Service Bus, queues, Event Hubs). It speaks the native Event Grid schema and the CNCF <strong>CloudEvents 1.0</strong> standard.</p>
+      <div class="key-term"><strong>Filters</strong>Restrict delivery with <strong>subject prefix/suffix</strong>, <strong>event-type</strong>, and <strong>advanced</strong> filters on the event payload, so each handler gets only what it cares about.</div>
+      <div class="key-term"><strong>Retries &amp; dead-letter</strong>Failed deliveries retry with <strong>exponential backoff</strong> up to a TTL; undeliverable events go to a configured <strong>dead-letter</strong> Storage location — so events aren't silently lost.</div>
+      <div class="key-term"><strong>Push vs pull</strong>Push delivery sends to your endpoint; <strong>pull delivery</strong> (namespace topics) lets consumers fetch at their own pace — useful for back-pressure.</div>
+      <div class="key-term"><strong>Blob Created → Function</strong>The canonical pattern: subscribe to <code>Microsoft.Storage.BlobCreated</code> with a path filter and route to a processing Function — not a polling timer.</div>
     </div>
   </div>
 
   <div class="concept-block">
-    <div class="cb-header" onclick="toggleBlock(this)">Azure Functions (serverless) <span class="arrow">▼</span></div>
+    <div class="cb-header" onclick="toggleBlock(this)">Azure Functions — triggers, bindings &amp; plans ⭐ <span class="arrow">▼</span></div>
     <div class="cb-body">
-      <div class="key-term"><strong>Triggers</strong>What starts a function — exactly one per function: HTTP, Timer (CRON), Queue/Service Bus, Event Grid, Cosmos DB change feed, Blob, etc.</div>
-      <div class="key-term"><strong>Bindings</strong>Declarative connections to data. <strong>Input bindings</strong> bring data in; <strong>output bindings</strong> send data out (e.g., write to Cosmos DB or a queue) without boilerplate SDK code.</div>
-      <div class="key-term"><strong>Hosting plans</strong><strong>Consumption</strong> = event-driven auto-scale, scale to zero, pay-per-execution (cold starts). <strong>Premium / Flex Consumption</strong> = pre-warmed instances, VNet, no cold start. <strong>Dedicated</strong> = on an App Service plan.</div>
-      <div class="key-term"><strong>Configure &amp; deploy</strong>Settings live in app settings (env vars). Deploy via <code>func azure functionapp publish</code>, zip deploy, containers, or CI/CD pipelines.</div>
+      <p class="prose">A function has <strong>exactly one trigger</strong> (what invokes it) and <strong>zero or more bindings</strong> (declarative I/O that avoids hand-written SDK code). A trigger is itself a special input binding. Input bindings bring data <em>in</em>; output bindings write data <em>out</em>.</p>
+      <pre><code># Python v2 model — HTTP trigger + Cosmos DB output binding
+import azure.functions as func
+app = func.FunctionApp()
+
+@app.route(route="ingest")                       # exactly one trigger
+@app.cosmos_db_output(arg_name="doc",            # output binding
+    database_name="db", container_name="items",
+    connection="COSMOS_CONN")
+def ingest(req: func.HttpRequest,
+           doc: func.Out[func.Document]) -> func.HttpResponse:
+    doc.set(func.Document.from_json(req.get_body()))
+    return func.HttpResponse("stored", status_code=201)</code></pre>
+      <table class="ref-table">
+        <thead><tr><th>Trigger</th><th>Fires when…</th></tr></thead>
+        <tbody>
+          <tr><td><strong>HTTP</strong></td><td>A request hits the endpoint (serverless REST API/webhook)</td></tr>
+          <tr><td><strong>Timer</strong></td><td>A CRON schedule elapses (e.g., <code>0 0 2 * * *</code> = 2 AM daily)</td></tr>
+          <tr><td><strong>Service Bus</strong></td><td>A message lands on a queue or topic subscription</td></tr>
+          <tr><td><strong>Event Grid</strong></td><td>An event subscription delivers an event</td></tr>
+          <tr><td><strong>Cosmos DB</strong></td><td>Items are inserted/updated (wraps the change feed)</td></tr>
+          <tr><td><strong>Blob</strong></td><td>A blob is added/updated (Event Grid-based source recommended)</td></tr>
+        </tbody>
+      </table>
+      <table class="ref-table">
+        <thead><tr><th>Hosting plan</th><th>Scale to zero</th><th>Cold start</th><th>VNet</th><th>Billing</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Consumption</strong></td><td>Yes</td><td>Possible</td><td>No</td><td>Per execution + GB-s</td></tr>
+          <tr><td><strong>Flex Consumption</strong></td><td>Yes (+ always-ready instances)</td><td>Mitigated</td><td><strong>Yes</strong></td><td>Per execution + instances</td></tr>
+          <tr><td><strong>Premium</strong></td><td>No (min instances)</td><td><strong>None</strong> (pre-warmed)</td><td>Yes</td><td>Core-seconds + memory</td></tr>
+          <tr><td><strong>Dedicated (App Service)</strong></td><td>No</td><td>None</td><td>Yes</td><td>App Service plan</td></tr>
+        </tbody>
+      </table>
+      <div class="key-term"><strong>Config &amp; deploy</strong>Settings live in <strong>application settings</strong> (env vars), with <strong>Key Vault references</strong> for secrets. Deploy with <code>func azure functionapp publish &lt;app&gt;</code>, zip deploy, container image, or CI/CD.</div>
+    </div>
+  </div>
+
+  <div class="tip-card">
+    <h4>⚠️ Exam trap — trigger vs binding</h4>
+    "What <em>starts</em> the function" = the <strong>trigger</strong> (exactly one). "Write the result to Cosmos/queue with minimal code" = an <strong>output binding</strong>. A function can't have two triggers, but it can have many bindings. Don't confuse a Service Bus <em>trigger</em> (consume) with a Service Bus <em>output binding</em> (produce).
+  </div>
+
+  <div class="tip-card">
+    <h4>⚠️ Watch out — cold start &amp; VNet</h4>
+    "Avoid cold starts / need always-warm + private networking" → <strong>Premium</strong> (or <strong>Flex Consumption</strong> with always-ready instances + VNet). Plain <strong>Consumption</strong> scales to zero and bills per execution but can cold-start and has no VNet.
+  </div>
+
+  <div class="concept-block">
+    <div class="cb-header" onclick="toggleBlock(this)">📚 Learn more — official docs, videos &amp; blogs <span class="arrow">▼</span></div>
+    <div class="cb-body">
+      <ul class="res-list">
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/service-bus-messaging/compare-messaging-services" target="_blank" rel="noopener">Compare Azure messaging services</a><span class="meta">Service Bus vs Event Grid vs Event Hubs decision guide</span></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-dead-letter-queues" target="_blank" rel="noopener">Service Bus dead-letter queues</a><span class="meta">Why messages dead-letter; MaxDeliveryCount, TTL</span></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/event-grid/overview" target="_blank" rel="noopener">Introduction to Azure Event Grid</a><span class="meta">Topics, subscriptions, filters, CloudEvents, dead-letter</span></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/azure-functions/functions-triggers-bindings" target="_blank" rel="noopener">Azure Functions triggers and bindings</a><span class="meta">One trigger, input/output bindings explained</span></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-plan" target="_blank" rel="noopener">Azure Functions Flex Consumption plan</a><span class="meta">Scale to zero + VNet + always-ready instances</span></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale" target="_blank" rel="noopener">Azure Functions hosting &amp; scale options</a><span class="meta">Consumption vs Premium vs Dedicated comparison</span></li>
+        <li class="vid"><a href="https://www.youtube.com/channel/UCpIn7ox7j7bH_OFj7tYouOQ" target="_blank" rel="noopener">John Savill's Technical Training (YouTube)</a><span class="meta">Search "Service Bus" / "Event Grid" / "Functions"</span></li>
+      </ul>
     </div>
   </div>
 </div>
@@ -433,29 +704,75 @@
     <div><h2>Secure, monitor, and troubleshoot Azure solutions</h2><div class="pct">20–25% of exam</div></div>
   </div>
 
+  <div class="info-box">
+    🛡️ Three themes: <strong>secure</strong> (Key Vault + managed identity, App Configuration), <strong>monitor</strong> (OpenTelemetry → Application Insights / Azure Monitor), and <strong>troubleshoot</strong> (KQL over logs, distributed traces). The recurring "correct answer" pattern is <strong>managed identity + Azure RBAC</strong> — no secrets in code, no keys in config. For observability, expect end-to-end <strong>distributed tracing</strong> questions and short <strong>KQL</strong> snippets you must read or complete.
+  </div>
+
   <div class="concept-block">
-    <div class="cb-header" onclick="toggleBlock(this)">Secrets &amp; configuration <span class="arrow">▼</span></div>
+    <div class="cb-header" onclick="toggleBlock(this)">Identity-first auth: managed identity &amp; DefaultAzureCredential ⭐ <span class="arrow">▼</span></div>
     <div class="cb-body">
-      <div class="key-term"><strong>Azure Key Vault</strong>Securely store secrets, keys, and certificates. Apps retrieve them at runtime via a <strong>managed identity</strong> — no credentials in code or config.</div>
-      <div class="key-term"><strong>Secret rotation &amp; retrieval</strong>Rotate secrets on a schedule; consumers fetch the current version. Use versioned secret URIs or "latest" references. <strong>Soft-delete</strong> and <strong>purge protection</strong> guard against accidental loss.</div>
-      <div class="key-term"><strong>Access model</strong>Prefer <strong>Azure RBAC</strong> (role assignments like <em>Key Vault Secrets User</em>) for data-plane access; legacy access policies also exist.</div>
-      <div class="key-term"><strong>Azure App Configuration</strong>Centralized store for application settings and <strong>feature flags</strong>. Supports labels (per-environment), <strong>Key Vault references</strong> for secrets, and dynamic refresh (often via a sentinel key).</div>
+      <p class="prose">The exam's default-secure stance: services authenticate as a <strong>managed identity</strong> (no stored credentials), authorized via <strong>Azure RBAC</strong>. In code, <code>DefaultAzureCredential</code> tries a chain of credentials — environment, managed identity in Azure, Azure CLI locally — so the same code works in dev and prod without secrets.</p>
+      <pre><code>from azure.identity import DefaultAzureCredential
+from azure.keyvault.secrets import SecretClient
+
+cred = DefaultAzureCredential()             # MI in Azure, az login locally
+kv = SecretClient("https://myvault.vault.azure.net", cred)
+db_password = kv.get_secret("db-password").value</code></pre>
+      <table class="ref-table">
+        <thead><tr><th>Approach</th><th>Use it for</th></tr></thead>
+        <tbody>
+          <tr><td><strong>System-assigned MI</strong></td><td>Identity tied to one resource's lifecycle (deleted with it)</td></tr>
+          <tr><td><strong>User-assigned MI</strong></td><td>One identity shared across many resources; survives independently</td></tr>
+          <tr><td><strong>Workload Identity (AKS)</strong></td><td>Federated identity for pods to access Azure resources</td></tr>
+        </tbody>
+      </table>
     </div>
   </div>
 
   <div class="concept-block">
-    <div class="cb-header" onclick="toggleBlock(this)">Monitoring &amp; distributed tracing ⭐ <span class="arrow">▼</span></div>
+    <div class="cb-header" onclick="toggleBlock(this)">Azure Key Vault — soft-delete, purge protection &amp; access model ⭐ <span class="arrow">▼</span></div>
     <div class="cb-body">
-      <div class="key-term"><strong>OpenTelemetry (OTel)</strong>Vendor-neutral standard for traces, metrics, and logs. Instrument services with OTel SDKs and <strong>export to Azure Monitor / Application Insights</strong>.</div>
-      <div class="key-term"><strong>Traces &amp; spans</strong>A <strong>trace</strong> represents one end-to-end request; it's made of <strong>spans</strong> (units of work). A <strong>trace/correlation ID is propagated</strong> across service boundaries so you can follow a request through containers, queues, and functions.</div>
-      <div class="key-term"><strong>Application Insights</strong>APM built on Azure Monitor — captures requests, dependencies, exceptions, and end-to-end transaction (application map) views for distributed systems.</div>
+      <p class="prose"><strong>Key Vault</strong> stores secrets, keys, and certificates. Apps read them at runtime via managed identity. Two protection features are heavily tested: <strong>soft-delete</strong> (on by default; deleted items are recoverable for a 7–90 day retention window — a recycle bin) and <strong>purge protection</strong> (once enabled it <em>cannot</em> be turned off, and no one — not even an admin — can permanently purge within the retention period).</p>
+      <table class="ref-table">
+        <thead><tr><th>Access model</th><th>How it works</th><th>Recommendation</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Azure RBAC</strong></td><td>Role assignments (e.g., <em>Key Vault Secrets User</em>) at vault/subscription scope</td><td><strong>Recommended</strong> — unified, supports PIM/JIT</td></tr>
+          <tr><td><strong>Access policies</strong></td><td>Per-principal allow lists on the vault</td><td>Legacy — avoid for new workloads</td></tr>
+        </tbody>
+      </table>
+      <div class="key-term"><strong>Secret rotation &amp; versions</strong>Rotate on a schedule (Event Grid can fire near-expiry events); each rotation creates a new <strong>version</strong>. Reference the versionless URI to always get the current value, or pin a version for stability.</div>
+      <div class="key-term"><strong>Key Vault references</strong>App Service / Functions / App Configuration can hold a <strong>Key Vault reference</strong> so the secret stays in the vault while config stays centralized — the app never sees the raw secret in its settings.</div>
+    </div>
+  </div>
+
+  <div class="concept-block">
+    <div class="cb-header" onclick="toggleBlock(this)">Azure App Configuration — settings &amp; feature flags <span class="arrow">▼</span></div>
+    <div class="cb-body">
+      <p class="prose"><strong>App Configuration</strong> centralizes application settings and <strong>feature flags</strong> across services and environments. It complements (doesn't replace) Key Vault — store config here, secrets in Key Vault, and link them with <strong>Key Vault references</strong>.</p>
+      <div class="key-term"><strong>Labels</strong>Tag the same key with different <code>label</code>s (e.g., <code>dev</code>/<code>prod</code>) so one store serves all environments.</div>
+      <div class="key-term"><strong>Feature flags</strong>Toggle features at runtime without redeploying — switch on/off, <strong>percentage rollout</strong> (e.g., 10% of users), or time-window/targeting filters for canary releases and A/B tests.</div>
+      <div class="key-term"><strong>Dynamic refresh</strong>Clients poll and reload changed values without restart, typically by watching a <strong>sentinel key</strong> so a single update signals a coordinated refresh.</div>
+    </div>
+  </div>
+
+  <div class="concept-block">
+    <div class="cb-header" onclick="toggleBlock(this)">Monitoring &amp; distributed tracing with OpenTelemetry ⭐ <span class="arrow">▼</span></div>
+    <div class="cb-body">
+      <p class="prose"><strong>OpenTelemetry (OTel)</strong> is the vendor-neutral CNCF standard for <strong>traces, metrics, and logs</strong>. On Azure, the <strong>Azure Monitor OpenTelemetry Distro</strong> wires OTel directly to <strong>Application Insights</strong>. A <strong>trace</strong> = one end-to-end request; it's composed of <strong>spans</strong> (units of work). The <strong>trace/correlation context propagates</strong> across HTTP calls, queues, and functions so you can follow one request through every hop.</p>
+      <pre><code># Python — one line wires OTel to Application Insights
+from azure.monitor.opentelemetry import configure_azure_monitor
+configure_azure_monitor(
+    connection_string="InstrumentationKey=...;IngestionEndpoint=...")
+# Auto-collects requests, dependencies, logs &amp; exceptions w/ correlation</code></pre>
+      <div class="key-term"><strong>Application Insights tables</strong><code>requests</code> (inbound calls), <code>dependencies</code> (outbound calls to DBs/APIs), <code>exceptions</code>, <code>traces</code> (logs), <code>customEvents</code>. The <strong>application map</strong> and <strong>end-to-end transaction</strong> view are built from these correlated traces.</div>
+      <div class="key-term"><strong>Sampling</strong>Reduce volume/cost by sampling telemetry while preserving correlation across a transaction.</div>
     </div>
   </div>
 
   <div class="concept-block">
     <div class="cb-header" onclick="toggleBlock(this)">Kusto Query Language (KQL) <span class="arrow">▼</span></div>
     <div class="cb-body">
-      <div class="key-term"><strong>What it is</strong>The read-only query language for Log Analytics / Application Insights logs. You pipe a table through operators.</div>
+      <p class="prose"><strong>KQL</strong> is the read-only language for Log Analytics / Application Insights. You start with a table and <strong>pipe</strong> (<code>|</code>) it through operators left-to-right. Master the handful below — exam snippets are usually filter + aggregate + time window.</p>
       <table class="ref-table">
         <thead><tr><th>Operator</th><th>Purpose</th></tr></thead>
         <tbody>
@@ -463,11 +780,47 @@
           <tr><td><code>project</code></td><td>Select / rename columns</td></tr>
           <tr><td><code>summarize</code></td><td>Aggregate (e.g., <code>summarize count() by resultCode</code>)</td></tr>
           <tr><td><code>order by</code> / <code>top</code></td><td>Sort / take top N</td></tr>
-          <tr><td><code>join</code></td><td>Combine two tables</td></tr>
-          <tr><td><code>render</code></td><td>Chart the result (e.g., timechart)</td></tr>
+          <tr><td><code>join</code></td><td>Combine two tables on a key</td></tr>
+          <tr><td><code>render</code></td><td>Chart the result (e.g., <code>timechart</code>)</td></tr>
         </tbody>
       </table>
-      <p style="font-size:0.85rem;margin-top:8px;color:var(--mid)">Common App Insights tables: <code>requests</code>, <code>dependencies</code>, <code>exceptions</code>, <code>traces</code>. <code>ago(1h)</code> = relative time filter.</p>
+      <pre><code>// Failed dependency calls in the last 30 minutes
+dependencies
+| where timestamp &gt; ago(30m) and success == false
+| summarize failures = count() by target, name
+| order by failures desc
+
+// Average request duration per operation, charted
+requests
+| summarize avg(duration) by operation_Name, bin(timestamp, 5m)
+| render timechart</code></pre>
+      <p class="prose" style="color:var(--mid)"><code>ago(30m)</code> = relative time; <code>bin()</code> buckets time; <code>render timechart</code> visualizes a time series.</p>
+    </div>
+  </div>
+
+  <div class="tip-card">
+    <h4>⚠️ Exam trap — managed identity vs keys</h4>
+    When a question offers "store the connection string / primary key in env vars or the image" vs "use a managed identity with an RBAC role," the secure answer is <strong>almost always the managed identity</strong>. Key Vault holds the secret; the app authenticates with its identity and never stores credentials.
+  </div>
+
+  <div class="tip-card">
+    <h4>⚠️ Watch out — purge protection is irreversible</h4>
+    <strong>Soft-delete</strong> = recoverable recycle bin (default). <strong>Purge protection</strong> = once on, no one can permanently delete within the retention window, and it <em>can't be disabled</em>. Pick it when the requirement is "must not be permanently deleted, even by an admin/attacker."
+  </div>
+
+  <div class="concept-block">
+    <div class="cb-header" onclick="toggleBlock(this)">📚 Learn more — official docs, videos &amp; blogs <span class="arrow">▼</span></div>
+    <div class="cb-body">
+      <ul class="res-list">
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview" target="_blank" rel="noopener">Key Vault soft-delete &amp; purge protection</a><span class="meta">Retention window, irreversibility, recovery</span></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault" target="_blank" rel="noopener">Secure your Azure Key Vault</a><span class="meta">RBAC vs access policies, managed identity guidance</span></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/azure-app-configuration/overview" target="_blank" rel="noopener">What is Azure App Configuration?</a><span class="meta">Labels, Key Vault references, dynamic refresh</span></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/azure-app-configuration/concept-feature-management" target="_blank" rel="noopener">Feature management with App Configuration</a><span class="meta">Switch / rollout / experiment feature flags</span></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-enable" target="_blank" rel="noopener">Enable OpenTelemetry in Application Insights</a><span class="meta">Azure Monitor OTel Distro for Python/.NET/Java/Node</span></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/kusto/query/kql-quick-reference" target="_blank" rel="noopener">KQL quick reference</a><span class="meta">where / project / summarize / join / render</span></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/training/modules/write-first-query-kusto-query-language/" target="_blank" rel="noopener">Training: Write your first KQL query</a><span class="meta">Hands-on KQL fundamentals</span></li>
+        <li class="vid"><a href="https://www.youtube.com/channel/UCpIn7ox7j7bH_OFj7tYouOQ" target="_blank" rel="noopener">John Savill's Technical Training (YouTube)</a><span class="meta">Search "Managed Identity" / "Key Vault" / "KQL"</span></li>
+      </ul>
     </div>
   </div>
 </div>
@@ -604,6 +957,47 @@
         <li><strong>Course AI-200T00-A</strong>: Develop AI cloud solutions on Azure (instructor-led)</li>
         <li><strong>Exam sandbox</strong> — aka.ms/examdemo (try the question formats)</li>
         <li><strong>Microsoft Learn</strong> docs for each service: Container Registry, Container Apps, AKS, Cosmos DB, PostgreSQL, Azure Cache/Managed Redis, Service Bus, Event Grid, Functions, Key Vault, App Configuration, Azure Monitor</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="concept-block">
+    <div class="cb-header" onclick="toggleBlock(this)">📚 Verified links — exam &amp; per-service docs <span class="arrow">▼</span></div>
+    <div class="cb-body">
+      <p class="prose"><strong>Certification &amp; exam prep</strong></p>
+      <ul class="res-list">
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ai-200" target="_blank" rel="noopener">Official AI-200 study guide</a><span class="meta">Skills measured + the structure this guide follows</span></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-cloud-developer-associate/" target="_blank" rel="noopener">Azure AI Cloud Developer Associate (beta) certification</a><span class="meta">Credential overview, scheduling, renewal</span></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/training/courses/ai-200t00" target="_blank" rel="noopener">Course AI-200T00-A: Develop AI cloud solutions on Azure</a><span class="meta">Instructor-led curriculum mapped to the exam</span></li>
+      </ul>
+      <p class="prose" style="margin-top:12px"><strong>Containers</strong></p>
+      <ul class="res-list">
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/container-registry/container-registry-tasks-overview" target="_blank" rel="noopener">ACR Tasks (cloud builds)</a></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/container-apps/overview" target="_blank" rel="noopener">Azure Container Apps overview</a></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/aks/what-is-aks" target="_blank" rel="noopener">What is AKS?</a></li>
+      </ul>
+      <p class="prose" style="margin-top:12px"><strong>Data services</strong></p>
+      <ul class="res-list">
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/vector-search" target="_blank" rel="noopener">Cosmos DB for NoSQL vector store</a></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/query/vectordistance" target="_blank" rel="noopener">VectorDistance() reference</a></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-use-pgvector" target="_blank" rel="noopener">PostgreSQL pgvector vector search</a></li>
+      </ul>
+      <p class="prose" style="margin-top:12px"><strong>Connect &amp; consume</strong></p>
+      <ul class="res-list">
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/service-bus-messaging/compare-messaging-services" target="_blank" rel="noopener">Compare messaging services (Service Bus / Event Grid / Event Hubs)</a></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/event-grid/overview" target="_blank" rel="noopener">Introduction to Event Grid</a></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/azure-functions/functions-triggers-bindings" target="_blank" rel="noopener">Functions triggers &amp; bindings</a></li>
+      </ul>
+      <p class="prose" style="margin-top:12px"><strong>Secure, monitor, troubleshoot</strong></p>
+      <ul class="res-list">
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview" target="_blank" rel="noopener">Key Vault soft-delete &amp; purge protection</a></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/azure-app-configuration/overview" target="_blank" rel="noopener">Azure App Configuration overview</a></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-enable" target="_blank" rel="noopener">Enable OpenTelemetry in Application Insights</a></li>
+        <li class="doc"><a href="https://learn.microsoft.com/en-us/kusto/query/kql-quick-reference" target="_blank" rel="noopener">KQL quick reference</a></li>
+      </ul>
+      <p class="prose" style="margin-top:12px"><strong>Video</strong></p>
+      <ul class="res-list">
+        <li class="vid"><a href="https://www.youtube.com/channel/UCpIn7ox7j7bH_OFj7tYouOQ" target="_blank" rel="noopener">John Savill's Technical Training (YouTube)</a><span class="meta">Azure deep-dives across all four domains</span></li>
       </ul>
     </div>
   </div>
