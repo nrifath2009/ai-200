@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI-200: Developing AI Cloud Solutions on Azure – Study Guide</title>
+<style>
+  :root {
+    --azure-blue: #0078d4;
+    --azure-dark: #004578;
+    --azure-light: #deecf9;
+    --green: #107c10;
+    --green-light: #dff6dd;
+    --orange: #ca5010;
+    --orange-light: #fce8d4;
+    --purple: #5c2d91;
+    --purple-light: #f4eeff;
+    --teal: #038387;
+    --teal-light: #dcf4f5;
+    --gray: #f3f2f1;
+    --dark: #201f1e;
+    --mid: #605e5c;
+    --border: #e1dfdd;
+    --red: #c50f1f;
+    --red-light: #fde7e9;
+    --amber: #c19c00;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #faf9f8; color: var(--dark); }
+
+  header {
+    background: linear-gradient(135deg, var(--azure-dark) 0%, var(--azure-blue) 100%);
+    color: white;
+    padding: 28px 32px 22px;
+  }
+  header h1 { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.3px; }
+  header p { margin-top: 6px; opacity: 0.85; font-size: 0.92rem; }
+  .badge-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .badge {
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  nav {
+    background: white;
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  nav button {
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 14px 18px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--mid);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  nav button:hover { color: var(--azure-blue); }
+  nav button.active { color: var(--azure-blue); border-bottom-color: var(--azure-blue); }
+
+  main { max-width: 960px; margin: 0 auto; padding: 28px 20px 60px; }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .domain-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 20px; }
+  .domain-card {
+    background: white; border: 1px solid var(--border); border-radius: 10px; padding: 18px;
+    cursor: pointer; transition: box-shadow 0.15s, transform 0.1s;
+  }
+  .domain-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.1); transform: translateY(-2px); }
+  .domain-card .icon { font-size: 2rem; margin-bottom: 10px; }
+  .domain-card h3 { font-size: 0.95rem; font-weight: 700; line-height: 1.3; }
+  .domain-card .pct { margin-top: 8px; font-size: 0.8rem; color: var(--mid); }
+  .bar { height: 6px; background: #e0e0e0; border-radius: 3px; margin-top: 8px; }
+  .bar-fill { height: 100%; border-radius: 3px; }
+
+  .section-header { display: flex; align-items: center; gap: 14px; padding: 18px 20px; border-radius: 10px; margin-bottom: 20px; }
+  .section-header .icon { font-size: 2.2rem; }
+  .section-header h2 { font-size: 1.2rem; font-weight: 700; }
+  .section-header .pct { font-size: 0.85rem; margin-top: 2px; opacity: 0.8; }
+
+  .concept-block { background: white; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 14px; overflow: hidden; }
+  .concept-block .cb-header {
+    padding: 14px 18px; font-weight: 600; font-size: 0.95rem; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center; background: #faf9f8;
+  }
+  .concept-block .cb-header:hover { background: var(--gray); }
+  .concept-block .cb-body { padding: 0 18px; max-height: 0; overflow: hidden; transition: max-height 0.3s ease, padding 0.2s; }
+  .concept-block.open .cb-body { max-height: 4000px; padding: 14px 18px 18px; }
+  .concept-block .arrow { transition: transform 0.2s; font-size: 0.75rem; }
+  .concept-block.open .arrow { transform: rotate(180deg); }
+
+  .key-term { background: var(--azure-light); border-left: 3px solid var(--azure-blue); border-radius: 0 6px 6px 0; padding: 10px 14px; margin: 8px 0; font-size: 0.88rem; line-height: 1.5; }
+  .key-term strong { color: var(--azure-dark); display: block; margin-bottom: 2px; }
+
+  .service-pill { display: inline-block; background: var(--azure-blue); color: white; border-radius: 4px; padding: 3px 10px; font-size: 0.75rem; font-weight: 600; margin: 3px 2px; }
+
+  ul.bullet-list { padding-left: 18px; margin: 8px 0; }
+  ul.bullet-list li { margin: 5px 0; font-size: 0.88rem; line-height: 1.5; }
+  code { background: #f0f0ef; border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-size: 0.82rem; font-family: Consolas, "Courier New", monospace; color: var(--azure-dark); }
+
+  table.ref-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.86rem; }
+  table.ref-table th, table.ref-table td { text-align: left; padding: 9px 11px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  table.ref-table th { background: var(--gray); font-weight: 700; color: var(--azure-dark); }
+  table.ref-table tr:hover td { background: #fbfbfa; }
+
+  .tip-card { background: white; border: 1px solid var(--border); border-left: 4px solid var(--orange); border-radius: 0 8px 8px 0; padding: 16px 18px; margin-bottom: 14px; font-size: 0.88rem; line-height: 1.6; }
+  .tip-card h4 { color: var(--orange); font-size: 0.82rem; text-transform: uppercase; font-weight: 700; margin-bottom: 6px; letter-spacing: 0.5px; }
+
+  .info-box { background: var(--azure-light); border: 1px solid #b3d6f4; border-radius: 8px; padding: 14px 16px; margin-bottom: 18px; font-size: 0.87rem; line-height: 1.6; }
+
+  h2.section-title { font-size: 1.15rem; font-weight: 700; margin: 24px 0 14px; color: var(--dark); }
+  h2.section-title:first-child { margin-top: 0; }
+
+  /* ===================== EXAM ENGINE ===================== */
+  .exam-shell { max-width: 820px; }
+  .setselect { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 4px; }
+  .setselect button { background: white; border: 1.5px solid var(--border); color: var(--dark); padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.9rem; transition: all .15s; }
+  .setselect button:hover { border-color: var(--azure-blue); }
+  .setselect button.active { background: var(--azure-blue); border-color: var(--azure-blue); color: #fff; }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px,1fr)); gap: 12px; margin: 16px 0; }
+  .stat-cell { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 14px; text-align: center; }
+  .stat-cell .n { font-size: 1.5rem; font-weight: 800; color: var(--azure-blue); }
+  .stat-cell .l { font-size: 0.72rem; text-transform: uppercase; letter-spacing: .4px; color: var(--mid); margin-top: 3px; }
+
+  .primary-btn { background: var(--azure-blue); color: #fff; border: none; border-radius: 8px; padding: 12px 26px; font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: background .15s; }
+  .primary-btn:hover { background: var(--azure-dark); }
+  .ghost-btn { background: white; color: var(--dark); border: 1.5px solid var(--border); border-radius: 8px; padding: 11px 20px; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+  .ghost-btn:hover { border-color: var(--azure-blue); color: var(--azure-blue); }
+  .ghost-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  .exam-topbar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: white; border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; }
+  .exam-topbar .set-chip { background: var(--azure-light); color: var(--azure-dark); font-weight: 700; font-size: 0.8rem; padding: 5px 12px; border-radius: 20px; }
+  .exam-topbar .answered { font-size: 0.82rem; color: var(--mid); }
+  .timer { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 800; font-size: 1.3rem; padding: 6px 16px; border-radius: 8px; background: var(--gray); color: var(--azure-dark); min-width: 120px; text-align: center; }
+  .timer.warn { background: #fff4ce; color: var(--amber); }
+  .timer.danger { background: var(--red-light); color: var(--red); animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: .55; } }
+
+  .progressline { height: 7px; background: #e6e4e2; border-radius: 999px; overflow: hidden; margin: 4px 0 14px; }
+  .progressline > div { height: 100%; width: 0%; background: var(--azure-blue); transition: width .25s; }
+
+  .palette { display: flex; flex-wrap: wrap; gap: 6px; }
+  .palette button { width: 36px; height: 36px; border-radius: 7px; border: 1px solid var(--border); background: white; color: var(--dark); cursor: pointer; font-weight: 700; font-size: 0.8rem; }
+  .palette button.answered { background: var(--azure-light); border-color: var(--azure-blue); color: var(--azure-dark); }
+  .palette button.current { outline: 2px solid var(--azure-blue); outline-offset: 1px; }
+  .palette button.flagged { box-shadow: inset 0 -4px 0 var(--orange); }
+
+  .quiz-q { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 22px; margin-bottom: 16px; }
+  .quiz-q .q-num { font-size: 0.75rem; color: var(--mid); text-transform: uppercase; font-weight: 700; margin-bottom: 8px; }
+  .quiz-q .q-text { font-size: 0.97rem; font-weight: 600; line-height: 1.5; margin-bottom: 16px; }
+  .quiz-q .options { display: flex; flex-direction: column; gap: 8px; }
+  .opt-btn { background: #faf9f8; border: 1.5px solid var(--border); border-radius: 7px; padding: 11px 16px; text-align: left; font-size: 0.88rem; cursor: pointer; transition: all 0.15s; line-height: 1.4; display: flex; gap: 10px; }
+  .opt-btn:hover:not(:disabled) { border-color: var(--azure-blue); background: var(--azure-light); }
+  .opt-btn .ltr { font-weight: 800; color: var(--mid); }
+  .opt-btn.selected { border-color: var(--azure-blue); background: var(--azure-light); }
+  .opt-btn.selected .ltr { color: var(--azure-dark); }
+  .opt-btn.correct { background: var(--green-light); border-color: var(--green); color: var(--green); font-weight: 600; }
+  .opt-btn.wrong { background: var(--red-light); border-color: var(--red); color: var(--red); }
+  .explanation { margin-top: 12px; padding: 12px 14px; background: var(--gray); border-radius: 6px; font-size: 0.85rem; line-height: 1.6; }
+
+  .exam-nav { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .exam-nav .spacer { flex: 1; }
+  .flag-btn { background: white; border: 1.5px solid var(--orange); color: var(--orange); border-radius: 8px; padding: 11px 16px; cursor: pointer; font-weight: 700; }
+  .flag-btn.on { background: var(--orange-light); }
+
+  .result-hero { text-align: center; padding: 22px; background: white; border: 1px solid var(--border); border-radius: 10px; }
+  .score-big { font-size: 3.4rem; font-weight: 900; }
+  .score-big.pass { color: var(--green); }
+  .score-big.fail { color: var(--red); }
+  .pass-text { font-weight: 800; font-size: 1.2rem; margin-top: 2px; }
+  .note { color: var(--mid); font-size: 0.85rem; }
+
+  @media (max-width: 600px) {
+    header { padding: 20px 16px; }
+    nav { padding: 0 8px; }
+    main { padding: 16px 12px 40px; }
+    nav button { padding: 12px 10px; font-size: 0.78rem; }
+    .timer { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>☁️ AI-200: Developing AI Cloud Solutions on Azure</h1>
+  <p>Azure AI Cloud Developer Associate (beta) · 3 full practice exams (45 questions each) · Researched from the official Microsoft Learn study guide</p>
+  <div class="badge-row">
+    <span class="badge">Passing Score: 700/1000</span>
+    <span class="badge">120 minutes</span>
+    <span class="badge">Associate · Developer</span>
+    <span class="badge">Beta exam</span>
+    <span class="badge">Python-focused</span>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('overview')">📋 Overview</button>
+  <button onclick="showTab('domain1')">📦 Containers</button>
+  <button onclick="showTab('domain2')">🗄️ Data Services</button>
+  <button onclick="showTab('domain3')">🔌 Connect &amp; Consume</button>
+  <button onclick="showTab('domain4')">🛡️ Secure &amp; Monitor</button>
+  <button onclick="showTab('quiz')">🧪 Practice Exams</button>
+  <button onclick="showTab('tips')">💡 Exam Tips</button>
+</nav>
+
+<main>
+
+<!-- OVERVIEW -->
+<div id="overview" class="tab-content active">
+  <div class="info-box">
+    📌 <strong>Exam AI-200: Developing AI Cloud Solutions on Azure</strong> leads to the <strong>Microsoft Certified: Azure AI Cloud Developer Associate</strong> credential (currently in <strong>beta</strong>). It is a developer-focused, back-end exam — the modern successor to AZ-204, re-centered on the services and architectures that power production AI systems: containerized compute, vector-enabled databases, event-driven pipelines, serverless functions, secret management, and distributed observability. You need <strong>700/1000</strong> to pass and have <strong>120 minutes</strong>. <strong>Python proficiency is assumed.</strong>
+  </div>
+
+  <h2 class="section-title">Exam Domains at a Glance</h2>
+  <div class="domain-grid">
+    <div class="domain-card" onclick="showTab('domain1')">
+      <div class="icon">📦</div>
+      <h3>Develop containerized solutions on Azure</h3>
+      <div class="pct">20–25% of exam</div>
+      <div class="bar"><div class="bar-fill" style="width:22.5%;background:#0078d4"></div></div>
+    </div>
+    <div class="domain-card" onclick="showTab('domain2')">
+      <div class="icon">🗄️</div>
+      <h3>AI solutions with Azure data management services</h3>
+      <div class="pct">25–30% of exam ⭐ Largest</div>
+      <div class="bar"><div class="bar-fill" style="width:27.5%;background:#107c10"></div></div>
+    </div>
+    <div class="domain-card" onclick="showTab('domain3')">
+      <div class="icon">🔌</div>
+      <h3>Connect to and consume Azure services</h3>
+      <div class="pct">20–25% of exam</div>
+      <div class="bar"><div class="bar-fill" style="width:22.5%;background:#ca5010"></div></div>
+    </div>
+    <div class="domain-card" onclick="showTab('domain4')">
+      <div class="icon">🛡️</div>
+      <h3>Secure, monitor, troubleshoot Azure solutions</h3>
+      <div class="pct">20–25% of exam</div>
+      <div class="bar"><div class="bar-fill" style="width:22.5%;background:#5c2d91"></div></div>
+    </div>
+  </div>
+
+  <h2 class="section-title" style="margin-top:28px">Key Azure Services to Know</h2>
+  <div class="concept-block">
+    <div class="cb-header" onclick="toggleBlock(this)">Service Quick Reference <span class="arrow">▼</span></div>
+    <div class="cb-body">
+      <p style="margin-bottom:10px;font-size:0.88rem;">The exam centers on these back-end services:</p>
+      <span class="service-pill">Azure Container Registry</span>
+      <span class="service-pill">Azure App Service</span>
+      <span class="service-pill">Azure Container Apps</span>
+      <span class="service-pill">Azure Kubernetes Service (AKS)</span>
+      <span class="service-pill">KEDA</span>
+      <span class="service-pill">Azure Cosmos DB for NoSQL</span>
+      <span class="service-pill">Azure Database for PostgreSQL (pgvector)</span>
+      <span class="service-pill">Azure Managed Redis</span>
+      <span class="service-pill">Azure Service Bus</span>
+      <span class="service-pill">Azure Event Grid</span>
+      <span class="service-pill">Azure Functions</span>
+      <span class="service-pill">Azure Key Vault</span>
+      <span class="service-pill">Azure App Configuration</span>
+      <span class="service-pill">OpenTelemetry</span>
+      <span class="service-pill">Kusto Query Language (KQL)</span>
+    </div>
+  </div>
+
+  <div class="concept-block">
+    <div class="cb-header" onclick="toggleBlock(this)">Audience profile &amp; how to use this guide <span class="arrow">▼</span></div>
+    <div class="cb-body">
+      <p style="font-size:0.88rem;margin-bottom:10px">You contribute to all phases of implementing AI solutions on Azure with an emphasis on back-end services: requirements, design, development, deployment, security, and monitoring. You should be comfortable with Azure SDKs, data management services, messaging/eventing, vector databases, containerized apps, and Python.</p>
+      <ul class="bullet-list">
+        <li>Work through each domain tab — expand the concept blocks and master every <strong>key term</strong> and <code>SDK / CLI</code> snippet.</li>
+        <li>Pay special attention to <strong>vector search</strong> (Cosmos DB, PostgreSQL/pgvector, Redis) — the data domain is the largest.</li>
+        <li>Then take all <strong>3 timed practice exams (45 questions, 120 minutes each)</strong> under 🧪 Practice Exams.</li>
+        <li>Review explanations after each set, then retake to push past 70%.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- DOMAIN 1: CONTAINERS -->
+<div id="domain1" class="tab-content">
+  <div class="section-header" style="background:var(--azure-light);color:var(--azure-dark)">
+    <div class="icon">📦</div>
+    <div><h2>Develop containerized solutions on Azure</h2><div class="pct">20–25% of exam</div></div>
+  </div>
+
+  <div class="concept-block">
+    <div class="cb-header" onclick="toggleBlock(this)">Azure Container Registry (ACR) <span class="arrow">▼</span></div>
+    <div class="cb-body">
+      <div class="key-term"><strong>Azure Container Registry</strong>A private, managed registry to build, store, version, and manage container images and OCI artifacts. Authenticate with Microsoft Entra ID / managed identity (preferred) instead of admin credentials.</div>
+      <div class="key-term"><strong>ACR Tasks</strong>Build and run images <em>in the cloud</em> with <code>az acr build</code> — no local Docker needed. Supports automated rebuilds on source commit, base image updates, or a schedule.</div>
+      <div class="key-term"><strong>Image tags &amp; versioning</strong>Tag images (e.g., <code>myapp:1.2.0</code>) for versioning. Enable <strong>tag immutability</strong> to prevent overwriting a published version.</div>
+      <div class="key-term"><strong>Pulling securely</strong>Container Apps / AKS / App Service authenticate to ACR with a <strong>managed identity</strong> granted the <code>AcrPull</code> role.</div>
+    </div>
+  </div>
+
+  <div class="concept-block">
+    <div class="cb-header" onclick="toggleBlock(this)">Hosting: App Service for Containers <span class="arrow">▼</span></div>
+    <div class="cb-body">
+      <div class="key-term"><strong>App Service (containers)</strong>Run a single container (or Docker Compose multi-container) as a managed web app with built-in scaling, TLS, and deployment slots.</div>
+      <div class="key-term"><strong>Environment variables &amp; secrets</strong>Supplied as <strong>application settings</strong> (exposed as env vars in the container). Reference secrets securely with <strong>Key Vault references</strong> rather than hard-coding them.</div>
+    </div>
+  </div>
+
+  <div class="concept-block">
+    <div class="cb-header" onclick="toggleBlock(this)">Container orchestration: Container Apps &amp; AKS ⭐ <span class="arrow">▼</span></div>
+    <div class="cb-body">
+      <div class="key-term"><strong>Azure Container Apps (ACA)</strong>Serverless container platform built on Kubernetes + KEDA + Dapr + Envoy. You manage apps, not clusters. Supports ingress, microservices, and <strong>scale to zero</strong>.</div>
+      <div class="key-term"><strong>Revisions</strong>Each change creates an immutable <strong>revision</strong>. Use revisions for blue/green and <strong>traffic splitting</strong> (e.g., 80/20) and to roll back to a previous version.</div>
+      <div class="key-term"><strong>KEDA event-driven scaling</strong>Kubernetes Event-driven Autoscaling scales replicas based on event sources — queue length (Service Bus / Storage Queue), HTTP traffic, CPU/memory, custom metrics. Enables scale-to-zero when idle.</div>
+      <div class="key-term"><strong>Azure Kubernetes Service (AKS)</strong>Managed Kubernetes for full control. Deploy with <strong>manifest files</strong> using <code>kubectl apply -f deployment.yaml</code>. Core objects: Deployment, Service, Ingress, ConfigMap, Secret.</div>
+      <div class="key-term"><strong>Expose a workload (AKS)</strong>A <code>Service</code> of type <code>LoadBalancer</code> (or an Ingress controller) exposes a Deployment to traffic.</div>
+    </div>
+  </div>
+
+  <div class="concept-block">
+    <div class="cb-header" onclick="toggleBlock(this)">Monitor &amp; troubleshoot containers <span class="arrow">▼</span></div>
+    <div class="cb-body">
+      <table class="ref-table">
+        <thead><tr><th>Need</th><th>Command / tool</th></tr></thead>
+        <tbody>
+          <tr><td>View pod logs (AKS)</td><td><code>kubectl logs &lt;pod&gt;</code></td></tr>
+          <tr><td>See why a pod won't start</td><td><code>kubectl describe pod &lt;pod&gt;</code> &amp; <code>kubectl get events</code></td></tr>
+          <tr><td>List pods / status</td><td><code>kubectl get pods</code></td></tr>
+          <tr><td>Container Apps logs</td><td>Log streaming + <strong>Log Analytics</strong> (Container Apps environment)</td></tr>
+          <tr><td>Cluster-wide metrics (AKS)</td><td>Container Insights (Azure Monitor)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- DOMAIN 2: DATA -->
+<div id="domain2" class="tab-content">
+  <div class="section-header" style="background:var(--green-light);color:var(--green)">
+    <div class="icon">🗄️</div>
+    <div><h2>AI solutions with Azure data management services</h2><div class="pct">25–30% of exam ⭐ Largest Domain</div></div>
+  </div>
+
+  <div class="concept-block">
+    <div class="cb-header" onclick="toggleBlock(this)">Azure Cosmos DB for NoSQL ⭐ <span class="arrow">▼</span></div>
+    <div class="cb-body">
+      <div class="key-term"><strong>SDK &amp; queries</strong>Connect with the language SDK and run SQL queries. Use <strong>parameterized queries</strong> to avoid injection. A <strong>point read</strong> (<code>ReadItem</code> by <em>id + partition key</em>) is the cheapest, fastest operation.</div>
+      <div class="key-term"><strong>Request Units (RUs)</strong>The currency of throughput — every operation costs RUs. Optimize by choosing a good <strong>partition key</strong>, avoiding cross-partition queries, and tuning indexing.</div>
+      <div class="key-term"><strong>Indexing policy</strong>By default all paths are indexed. <strong>Exclude</strong> paths you never filter on to lower RU charge and write cost; include only what you query.</div>
+      <div class="key-term"><strong>Consistency levels</strong>Strong → Bounded staleness → Session (default) → Consistent prefix → Eventual. Stronger = higher latency/RU; <strong>Session</strong> gives read-your-own-writes per session and is the common default.</div>
+      <div class="key-term"><strong>Vector search</strong>Enable a <strong>vector indexing policy</strong> on a container, store embeddings on items, and query nearest neighbors with the <code>VectorDistance()</code> function for semantic retrieval.</div>
+      <div class="key-term"><strong>Change feed</strong>A persistent, ordered record of <strong>creates and updates</strong> (not deletes). Use the <strong>change feed processor</strong> (with a lease container) to react to new/changed items — e.g., to generate embeddings downstream.</div>
+    </div>
+  </div>
+
+  <div class="concept-block">
+    <div class="cb-header" onclick="toggleBlock(this)">Azure Database for PostgreSQL (pgvector) ⭐ <span class="arrow">▼</span></div>
+    <div class="cb-body">
+      <div class="key-term"><strong>pgvector extension</strong>Adds the <code>vector</code> data type and similarity operators. Store embeddings in a <code>vector(n)</code> column where <em>n</em> = embedding dimensions.</div>
+      <div class="key-term"><strong>Vector indexes: HNSW vs IVFFlat</strong><strong>HNSW</strong> = fast, high-recall approximate nearest neighbor, more memory, slower build. <strong>IVFFlat</strong> = smaller/faster to build, needs training data, slightly lower recall. Both speed up similarity search vs a full scan.</div>
+      <div class="key-term"><strong>RAG with metadata filtering</strong>Combine vector similarity (<code>&lt;=&gt;</code> distance) with SQL <code>WHERE</code> filters on metadata columns to retrieve grounded, relevant context for retrieval-augmented generation.</div>
+      <div class="key-term"><strong>Resource sizing</strong>Vector workloads are memory-heavy — size compute/memory so the index fits in RAM; provision storage/IOPS for throughput.</div>
+      <div class="key-term"><strong>Connection optimization</strong>Use <strong>connection pooling</strong> (e.g., PgBouncer / built-in pooling) to improve throughput and reduce per-request connection latency.</div>
+    </div>
+  </div>
+
+  <div class="concept-block">
+    <div class="cb-header" onclick="toggleBlock(this)">Azure Managed Redis <span class="arrow">▼</span></div>
+    <div class="cb-body">
+      <div class="key-term"><strong>Caching</strong>Cache expensive results (e.g., model outputs, DB reads) for low-latency reuse. The <strong>cache-aside</strong> pattern: check cache → on miss, load from source and populate cache.</div>
+      <div class="key-term"><strong>Expiration &amp; invalidation</strong>Set TTL with <code>EXPIRE</code> / <code>SET ... EX</code> so stale data ages out. Invalidate explicitly (delete the key) when the underlying data changes.</div>
+      <div class="key-term"><strong>Vector indexing</strong>Use Redis vector search to index embeddings and run similarity queries — a fast in-memory option for semantic retrieval.</div>
+    </div>
+  </div>
+</div>
+
+<!-- DOMAIN 3: CONNECT & CONSUME -->
+<div id="domain3" class="tab-content">
+  <div class="section-header" style="background:var(--orange-light);color:var(--orange)">
+    <div class="icon">🔌</div>
+    <div><h2>Connect to and consume Azure services</h2><div class="pct">20–25% of exam</div></div>
+  </div>
+
+  <div class="concept-block">
+    <div class="cb-header" onclick="toggleBlock(this)">Azure Service Bus (messaging) <span class="arrow">▼</span></div>
+    <div class="cb-body">
+      <div class="key-term"><strong>Queues</strong>Reliable, decoupled, async back-end processing — one consumer group pulls work. Ideal for offloading long-running AI jobs.</div>
+      <div class="key-term"><strong>Topics &amp; subscriptions</strong>Publish/subscribe <strong>fan-out</strong>: one message → many subscriptions. Apply <strong>subscription filters</strong> (SQL/correlation rules) to route selectively.</div>
+      <div class="key-term"><strong>Dead-letter queue (DLQ)</strong>A sub-queue holding messages that can't be processed (max delivery count exceeded, TTL expired, explicit dead-lettering). Inspect the DLQ to handle "poison" messages.</div>
+      <div class="key-term"><strong>Peek-lock vs receive-and-delete</strong>Peek-lock locks a message while processing, then you complete/abandon it (at-least-once). Receive-and-delete removes it immediately (at-most-once).</div>
+      <div class="key-term"><strong>Sessions</strong>Enable FIFO/ordered processing and stateful handling of related messages.</div>
+    </div>
+  </div>
+
+  <div class="concept-block">
+    <div class="cb-header" onclick="toggleBlock(this)">Azure Event Grid (eventing) <span class="arrow">▼</span></div>
+    <div class="cb-body">
+      <div class="key-term"><strong>Event-driven routing</strong>Lightweight, push-based event distribution. Sources (Blob created, custom topics, etc.) emit events; <strong>event subscriptions</strong> deliver them to handlers (Functions, webhooks, Service Bus, queues).</div>
+      <div class="key-term"><strong>Filters</strong>Route events with subject prefixes/suffixes and event-type filters or advanced filters, so each handler only gets relevant events.</div>
+      <div class="key-term"><strong>Custom topics &amp; events</strong>Publish your own application events to a custom topic. Supports the Event Grid schema and <strong>CloudEvents</strong>.</div>
+      <div class="key-term"><strong>Retries &amp; dead-lettering</strong>Failed deliveries retry with exponential backoff; undeliverable events can be sent to a <strong>dead-letter</strong> storage location.</div>
+      <div class="key-term"><strong>Service Bus vs Event Grid</strong>Service Bus = <em>messages</em> (commands/work to process, ordering, transactions). Event Grid = <em>events</em> (reactive notifications, "something happened"). Event Hubs = high-volume telemetry streaming.</div>
+    </div>
+  </div>
+
+  <div class="concept-block">
+    <div class="cb-header" onclick="toggleBlock(this)">Azure Functions (serverless) <span class="arrow">▼</span></div>
+    <div class="cb-body">
+      <div class="key-term"><strong>Triggers</strong>What starts a function — exactly one per function: HTTP, Timer (CRON), Queue/Service Bus, Event Grid, Cosmos DB change feed, Blob, etc.</div>
+      <div class="key-term"><strong>Bindings</strong>Declarative connections to data. <strong>Input bindings</strong> bring data in; <strong>output bindings</strong> send data out (e.g., write to Cosmos DB or a queue) without boilerplate SDK code.</div>
+      <div class="key-term"><strong>Hosting plans</strong><strong>Consumption</strong> = event-driven auto-scale, scale to zero, pay-per-execution (cold starts). <strong>Premium / Flex Consumption</strong> = pre-warmed instances, VNet, no cold start. <strong>Dedicated</strong> = on an App Service plan.</div>
+      <div class="key-term"><strong>Configure &amp; deploy</strong>Settings live in app settings (env vars). Deploy via <code>func azure functionapp publish</code>, zip deploy, containers, or CI/CD pipelines.</div>
+    </div>
+  </div>
+</div>
+
+<!-- DOMAIN 4: SECURE & MONITOR -->
+<div id="domain4" class="tab-content">
+  <div class="section-header" style="background:var(--purple-light);color:var(--purple)">
+    <div class="icon">🛡️</div>
+    <div><h2>Secure, monitor, and troubleshoot Azure solutions</h2><div class="pct">20–25% of exam</div></div>
+  </div>
+
+  <div class="concept-block">
+    <div class="cb-header" onclick="toggleBlock(this)">Secrets &amp; configuration <span class="arrow">▼</span></div>
+    <div class="cb-body">
+      <div class="key-term"><strong>Azure Key Vault</strong>Securely store secrets, keys, and certificates. Apps retrieve them at runtime via a <strong>managed identity</strong> — no credentials in code or config.</div>
+      <div class="key-term"><strong>Secret rotation &amp; retrieval</strong>Rotate secrets on a schedule; consumers fetch the current version. Use versioned secret URIs or "latest" references. <strong>Soft-delete</strong> and <strong>purge protection</strong> guard against accidental loss.</div>
+      <div class="key-term"><strong>Access model</strong>Prefer <strong>Azure RBAC</strong> (role assignments like <em>Key Vault Secrets User</em>) for data-plane access; legacy access policies also exist.</div>
+      <div class="key-term"><strong>Azure App Configuration</strong>Centralized store for application settings and <strong>feature flags</strong>. Supports labels (per-environment), <strong>Key Vault references</strong> for secrets, and dynamic refresh (often via a sentinel key).</div>
+    </div>
+  </div>
+
+  <div class="concept-block">
+    <div class="cb-header" onclick="toggleBlock(this)">Monitoring &amp; distributed tracing ⭐ <span class="arrow">▼</span></div>
+    <div class="cb-body">
+      <div class="key-term"><strong>OpenTelemetry (OTel)</strong>Vendor-neutral standard for traces, metrics, and logs. Instrument services with OTel SDKs and <strong>export to Azure Monitor / Application Insights</strong>.</div>
+      <div class="key-term"><strong>Traces &amp; spans</strong>A <strong>trace</strong> represents one end-to-end request; it's made of <strong>spans</strong> (units of work). A <strong>trace/correlation ID is propagated</strong> across service boundaries so you can follow a request through containers, queues, and functions.</div>
+      <div class="key-term"><strong>Application Insights</strong>APM built on Azure Monitor — captures requests, dependencies, exceptions, and end-to-end transaction (application map) views for distributed systems.</div>
+    </div>
+  </div>
+
+  <div class="concept-block">
+    <div class="cb-header" onclick="toggleBlock(this)">Kusto Query Language (KQL) <span class="arrow">▼</span></div>
+    <div class="cb-body">
+      <div class="key-term"><strong>What it is</strong>The read-only query language for Log Analytics / Application Insights logs. You pipe a table through operators.</div>
+      <table class="ref-table">
+        <thead><tr><th>Operator</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>where</code></td><td>Filter rows (e.g., <code>where timestamp &gt; ago(1h)</code>)</td></tr>
+          <tr><td><code>project</code></td><td>Select / rename columns</td></tr>
+          <tr><td><code>summarize</code></td><td>Aggregate (e.g., <code>summarize count() by resultCode</code>)</td></tr>
+          <tr><td><code>order by</code> / <code>top</code></td><td>Sort / take top N</td></tr>
+          <tr><td><code>join</code></td><td>Combine two tables</td></tr>
+          <tr><td><code>render</code></td><td>Chart the result (e.g., timechart)</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:0.85rem;margin-top:8px;color:var(--mid)">Common App Insights tables: <code>requests</code>, <code>dependencies</code>, <code>exceptions</code>, <code>traces</code>. <code>ago(1h)</code> = relative time filter.</p>
+    </div>
+  </div>
+</div>
+
+<!-- PRACTICE EXAMS -->
+<div id="quiz" class="tab-content">
+  <div class="exam-shell">
+    <div id="quizStart">
+      <div class="info-box">
+        🧪 <strong>3 full practice exams</strong>, each <strong>45 questions in 120 minutes</strong> — matching the real AI-200 timing. Pass mark ≈ 70%. The timer starts when you click <strong>Begin</strong>; you can flag questions, jump around, finish early, and review every answer with explanations afterward.
+      </div>
+      <h2 class="section-title" style="margin-top:0">Choose a practice set</h2>
+      <div class="setselect" id="setSelect"></div>
+      <div class="stat-grid">
+        <div class="stat-cell"><div class="n">45</div><div class="l">Questions</div></div>
+        <div class="stat-cell"><div class="n">120:00</div><div class="l">Time limit</div></div>
+        <div class="stat-cell"><div class="n">70%</div><div class="l">Pass mark</div></div>
+        <div class="stat-cell"><div class="n" id="bestScore">—</div><div class="l">Your best (this set)</div></div>
+      </div>
+      <button class="primary-btn" id="beginBtn">Begin exam ▶</button>
+    </div>
+
+    <div id="quizExam" style="display:none">
+      <div class="exam-topbar">
+        <span class="set-chip" id="examSetLabel">Set 1</span>
+        <span class="answered" id="answeredCount">0 / 45 answered</span>
+        <span class="timer" id="timer">120:00</span>
+      </div>
+      <div class="progressline"><div id="progbar"></div></div>
+      <div class="concept-block" style="margin-bottom:14px"><div class="cb-body" style="max-height:none;padding:14px 18px"><div class="palette" id="palette"></div></div></div>
+      <div class="quiz-q" id="qBox"></div>
+      <div class="exam-nav">
+        <button class="ghost-btn" id="prevBtn">← Previous</button>
+        <button class="flag-btn" id="flagBtn">⚑ Flag</button>
+        <button class="ghost-btn" id="nextBtn">Next →</button>
+        <span class="spacer"></span>
+        <button class="primary-btn" id="submitBtn">Submit exam ✓</button>
+      </div>
+    </div>
+
+    <div id="quizResults" style="display:none">
+      <div class="result-hero">
+        <div class="score-big" id="scoreBig">0%</div>
+        <div class="pass-text" id="passText"></div>
+        <p class="note" id="timeUsed"></p>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-cell"><div class="n" style="color:var(--green)" id="rCorrect">0</div><div class="l">Correct</div></div>
+        <div class="stat-cell"><div class="n" style="color:var(--red)" id="rWrong">0</div><div class="l">Incorrect</div></div>
+        <div class="stat-cell"><div class="n" style="color:var(--mid)" id="rBlank">0</div><div class="l">Unanswered</div></div>
+        <div class="stat-cell"><div class="n" id="rTotal">45</div><div class="l">Total</div></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+        <button class="primary-btn" id="reviewBtn">Review answers</button>
+        <button class="ghost-btn" id="retryBtn">Retake this set</button>
+        <button class="ghost-btn" id="backSetsBtn">Choose another set</button>
+      </div>
+      <div id="reviewArea"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TIPS -->
+<div id="tips" class="tab-content">
+  <h2 class="section-title">Exam Strategy &amp; Tips</h2>
+
+  <div class="tip-card">
+    <h4>🗄️ Data Services Is the Heaviest Domain (25–30%)</h4>
+    Vector search shows up everywhere. Know how to enable it and query it in <strong>Cosmos DB for NoSQL</strong> (<code>VectorDistance()</code>), <strong>PostgreSQL</strong> (<code>pgvector</code>, HNSW/IVFFlat, <code>&lt;=&gt;</code>), and <strong>Redis</strong>. Understand RUs, indexing policies, consistency levels, and the change feed.
+  </div>
+
+  <div class="tip-card">
+    <h4>📦 Container Apps vs AKS vs App Service</h4>
+    App Service = single container web app. <strong>Container Apps</strong> = serverless containers with revisions + KEDA scale-to-zero (no cluster to manage). <strong>AKS</strong> = full Kubernetes via manifests and <code>kubectl</code>. Match the scenario to the least-effort service that fits.
+  </div>
+
+  <div class="tip-card">
+    <h4>🔌 Messages vs Events</h4>
+    <strong>Service Bus</strong> = commands/work to process reliably (queues, topics, DLQ). <strong>Event Grid</strong> = reactive "it happened" notifications (filters, retries, dead-letter). <strong>Event Hubs</strong> = high-volume telemetry streaming. The wording of the scenario tells you which.
+  </div>
+
+  <div class="tip-card">
+    <h4>⚙️ Triggers vs Bindings (Functions)</h4>
+    A function has exactly <strong>one trigger</strong> (what starts it) and zero+ <strong>bindings</strong> (input/output data connections). Consumption plan scales to zero with cold starts; Premium/Flex avoids cold starts and adds VNet.
+  </div>
+
+  <div class="tip-card">
+    <h4>🔐 Never Hard-Code Secrets</h4>
+    The "correct" answer almost always uses <strong>Key Vault + managed identity</strong> (no credentials in code). App Configuration centralizes settings and feature flags and can reference Key Vault for secrets.
+  </div>
+
+  <div class="tip-card">
+    <h4>🔭 Observability = OpenTelemetry + KQL</h4>
+    Expect distributed-tracing scenarios: instrument with <strong>OpenTelemetry</strong>, export to <strong>Application Insights / Azure Monitor</strong>, and analyze with <strong>KQL</strong> (<code>where</code>, <code>summarize</code>, <code>ago()</code>, <code>join</code>, <code>render</code>).
+  </div>
+
+  <div class="tip-card">
+    <h4>🧪 Format, Beta &amp; Logistics</h4>
+    Pass score 700/1000, ~120 minutes, English (beta). As a <strong>beta exam</strong>, scores arrive after the beta period closes. Most questions cover GA features; commonly-used Preview features may appear. Python proficiency is assumed. There is no penalty for guessing — answer everything.
+  </div>
+
+  <h2 class="section-title" style="margin-top:24px">Quick-Review Cheat Sheet</h2>
+  <div class="concept-block">
+    <div class="cb-header" onclick="toggleBlock(this)">Scenario → Service Map <span class="arrow">▼</span></div>
+    <div class="cb-body">
+      <table class="ref-table">
+        <thead><tr><th>If you need to…</th><th>Use…</th></tr></thead>
+        <tbody>
+          <tr><td>Build an image without local Docker</td><td>ACR Tasks (<code>az acr build</code>)</td></tr>
+          <tr><td>Run serverless containers that scale to zero</td><td>Azure Container Apps + KEDA</td></tr>
+          <tr><td>Full Kubernetes control via YAML</td><td>AKS (<code>kubectl apply -f</code>)</td></tr>
+          <tr><td>Semantic retrieval over JSON docs</td><td>Cosmos DB for NoSQL vector search</td></tr>
+          <tr><td>RAG with relational + vector + filters</td><td>PostgreSQL + pgvector</td></tr>
+          <tr><td>Low-latency cache / in-memory vectors</td><td>Azure Managed Redis</td></tr>
+          <tr><td>React to new/updated Cosmos items</td><td>Change feed processor</td></tr>
+          <tr><td>Reliable async work queue + poison handling</td><td>Service Bus queue + DLQ</td></tr>
+          <tr><td>Fan-out one message to many subscribers</td><td>Service Bus topics/subscriptions</td></tr>
+          <tr><td>React to "blob created" events</td><td>Event Grid subscription + filter</td></tr>
+          <tr><td>Serverless HTTP API / event handler</td><td>Azure Functions (trigger + bindings)</td></tr>
+          <tr><td>Store secrets, access without credentials</td><td>Key Vault + managed identity</td></tr>
+          <tr><td>Centralize settings &amp; feature flags</td><td>Azure App Configuration</td></tr>
+          <tr><td>Trace a request across microservices</td><td>OpenTelemetry → App Insights</td></tr>
+          <tr><td>Analyze logs &amp; metrics</td><td>KQL in Log Analytics</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="concept-block">
+    <div class="cb-header" onclick="toggleBlock(this)">Official resources <span class="arrow">▼</span></div>
+    <div class="cb-body">
+      <ul class="bullet-list">
+        <li><strong>AI-200 study guide</strong> — aka.ms/AI200-StudyGuide (the source for this guide's domains)</li>
+        <li><strong>Course AI-200T00-A</strong>: Develop AI cloud solutions on Azure (instructor-led)</li>
+        <li><strong>Exam sandbox</strong> — aka.ms/examdemo (try the question formats)</li>
+        <li><strong>Microsoft Learn</strong> docs for each service: Container Registry, Container Apps, AKS, Cosmos DB, PostgreSQL, Azure Cache/Managed Redis, Service Bus, Event Grid, Functions, Key Vault, App Configuration, Azure Monitor</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const idx = ['overview','domain1','domain2','domain3','domain4','quiz','tips'];
+  document.querySelectorAll('nav button')[idx.indexOf(id)].classList.add('active');
+  if (id === 'quiz') showBest();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function toggleBlock(header){ header.closest('.concept-block').classList.toggle('open'); }
+
+/* ============================================================
+   QUESTION BANK — 3 sets × 45 questions  (a = correct index)
+   ============================================================ */
+const QUIZ = {
+  1: [
+    {q:"You need to build a container image from a Dockerfile in the cloud without installing Docker locally. Which Azure capability should you use?",o:["Azure Container Apps revisions","Azure Container Registry Tasks (az acr build)","AKS manifest deployment","Azure Functions deployment"],a:1,e:"ACR Tasks build images in the cloud; 'az acr build' compiles from a Dockerfile without a local Docker daemon."},
+    {q:"Which Azure service stores, versions, and manages your private container images?",o:["Azure Key Vault","Azure Container Registry","Azure App Configuration","Azure Blob Storage"],a:1,e:"Azure Container Registry (ACR) is a managed private registry for container images and OCI artifacts."},
+    {q:"A containerized app on Azure App Service needs a database connection string kept out of source control. What is the best approach?",o:["Hard-code it in the Dockerfile","Use an application setting that is a Key Vault reference","Commit it to the image","Pass it as a query string"],a:1,e:"App settings exposed as env vars, using Key Vault references, keep secrets out of code/images."},
+    {q:"You want serverless containers that automatically scale to zero when there is no traffic and back up under load. Which service fits best?",o:["Azure Kubernetes Service","Azure Container Apps","Azure Virtual Machines","Azure Container Registry"],a:1,e:"Container Apps is serverless, supports scale-to-zero and KEDA-based event scaling without managing a cluster."},
+    {q:"Which technology powers event-driven autoscaling (e.g., based on a Service Bus queue length) in Azure Container Apps?",o:["KEDA","Helm","Dapr","Envoy"],a:0,e:"KEDA (Kubernetes Event-driven Autoscaling) scales replicas based on event sources such as queue length."},
+    {q:"How do you deploy an application to Azure Kubernetes Service from a YAML definition?",o:["az functionapp deploy","kubectl apply -f deployment.yaml","docker push","az acr build"],a:1,e:"AKS workloads are deployed from manifest files with 'kubectl apply -f'."},
+    {q:"A pod in AKS is crashing. Which command shows the container's log output to diagnose it?",o:["kubectl get nodes","kubectl logs <pod>","kubectl scale","az acr repository list"],a:1,e:"'kubectl logs <pod>' streams the container's stdout/stderr for troubleshooting."},
+    {q:"You deployed a new revision to Azure Container Apps but want to send only 20% of traffic to it. What feature enables this?",o:["KEDA scalers","Revision traffic splitting","Dapr sidecars","Key Vault references"],a:1,e:"Container Apps revisions support traffic splitting (e.g., 80/20) for blue/green and canary releases."},
+    {q:"What is the most secure way for Azure Container Apps to pull images from Azure Container Registry?",o:["The registry admin username and password in code","A managed identity granted the AcrPull role","A public anonymous pull","A shared access signature in the manifest"],a:1,e:"Use a managed identity with the AcrPull role — no stored credentials."},
+    {q:"A pod stays in 'Pending' and never starts. Which command best reveals scheduling/pull errors?",o:["kubectl describe pod <pod>","kubectl logs <pod>","kubectl delete pod","kubectl top pod"],a:0,e:"'kubectl describe pod' (and 'kubectl get events') surfaces scheduling, image-pull, and resource errors; logs are empty if the container never started."},
+    {q:"In Azure Cosmos DB, what does a Request Unit (RU) represent?",o:["A unit of storage","The currency for throughput consumed by operations","A consistency level","A partition"],a:1,e:"RUs measure the cost of operations; provisioned/consumed throughput is expressed in RU/s."},
+    {q:"Which Cosmos DB consistency level provides read-your-own-writes within a session and is the default?",o:["Strong","Eventual","Session","Consistent prefix"],a:2,e:"Session consistency is the default and guarantees read-your-writes/monotonic reads within a session."},
+    {q:"Which Cosmos DB for NoSQL feature lets you perform semantic similarity search over stored embeddings?",o:["Change feed","Vector search with VectorDistance()","Time to Live (TTL)","Stored procedures"],a:1,e:"Cosmos DB vector search uses a vector indexing policy and the VectorDistance() function for nearest-neighbor retrieval."},
+    {q:"You must trigger downstream processing whenever items are inserted or updated in a Cosmos DB container. What should you use?",o:["The change feed processor","A vector index","A bounded staleness read","An indexing policy"],a:0,e:"The change feed records creates/updates; the change feed processor reacts to them (deletes aren't included by default)."},
+    {q:"Your Cosmos DB write costs are high because every property is indexed, but you only query two fields. What reduces RU charges?",o:["Switch to Strong consistency","Customize the indexing policy to exclude unused paths","Increase the partition count","Disable the SDK retry policy"],a:1,e:"Excluding paths you never filter on lowers indexing/write RU cost."},
+    {q:"Which is the cheapest, fastest way to retrieve a single known document in Cosmos DB for NoSQL?",o:["A cross-partition SQL query","A point read using id and partition key","A change feed read","A LIKE query"],a:1,e:"A point read (ReadItem by id + partition key) costs the fewest RUs and is fastest."},
+    {q:"Which PostgreSQL extension adds a vector data type and similarity operators for embeddings?",o:["PostGIS","pg_cron","pgvector","pg_stat_statements"],a:2,e:"pgvector adds the 'vector' type and distance operators used for semantic search."},
+    {q:"For approximate nearest-neighbor search on a large pgvector column with high recall, which index type is appropriate?",o:["B-tree","HNSW","GIN","Hash"],a:1,e:"HNSW provides fast, high-recall approximate nearest-neighbor search for vectors (IVFFlat is the other ANN option)."},
+    {q:"You are implementing RAG in PostgreSQL and must return only documents for a specific tenant. How do you combine this with vector search?",o:["Disable indexing","Use a WHERE filter on a metadata column alongside the vector distance operator","Use Strong consistency","Increase RU/s"],a:1,e:"Combine vector similarity with SQL WHERE filters on metadata for grounded, scoped RAG retrieval."},
+    {q:"An AI app opens a new PostgreSQL connection per request and suffers latency under load. What improves throughput?",o:["Connection pooling (e.g., PgBouncer)","Disabling pgvector","Switching to Eventual consistency","Adding more tags"],a:0,e:"Connection pooling reuses connections, reducing per-request overhead and improving throughput."},
+    {q:"You cache expensive model responses in Azure Managed Redis and want entries to expire automatically. What do you set?",o:["A vector index","A TTL (expiration) on the key","A dead-letter queue","A consistency level"],a:1,e:"Set a TTL (EXPIRE / SET ... EX) so cached entries age out automatically."},
+    {q:"When the source data behind a cached Redis key changes, what should the application do to avoid serving stale data?",o:["Nothing; Redis auto-syncs","Invalidate (delete/refresh) the affected cache key","Increase the TTL","Switch to Service Bus"],a:1,e:"Explicitly invalidate the key (delete or update) on writes to keep the cache consistent."},
+    {q:"Which Redis capability enables fast in-memory semantic similarity search?",o:["Pub/Sub","Vector indexing / vector search","Streams","Geospatial commands"],a:1,e:"Redis vector indexing stores embeddings and supports similarity (KNN) search."},
+    {q:"You need reliable, decoupled, asynchronous processing of long-running back-end AI jobs. Which service is best?",o:["Azure Event Grid","Azure Service Bus queue","Azure App Configuration","Azure Key Vault"],a:1,e:"Service Bus queues provide durable, decoupled async messaging ideal for back-end work."},
+    {q:"Messages that repeatedly fail processing and exceed the max delivery count end up where in Service Bus?",o:["The dead-letter queue","A new topic","Event Grid","Blob storage"],a:0,e:"Such 'poison' messages move to the dead-letter sub-queue for later inspection/handling."},
+    {q:"You must deliver one published message to several independent subscribers, each with its own filter. What do you use?",o:["A single Service Bus queue","Service Bus topics and subscriptions","A Redis cache","An AKS Service"],a:1,e:"Topics/subscriptions implement publish/subscribe fan-out with per-subscription filters."},
+    {q:"Which service is designed for reactive 'something happened' event notifications (e.g., a blob was created) routed to handlers?",o:["Azure Event Grid","Azure Service Bus sessions","Azure Cache for Redis","Azure Container Registry"],a:0,e:"Event Grid distributes discrete events to subscribers based on filters."},
+    {q:"In Event Grid, how do you ensure a handler only receives events for a particular subject or event type?",o:["Increase RU/s","Configure subscription filters","Use a dead-letter queue only","Enable sessions"],a:1,e:"Event subscriptions support subject/event-type and advanced filters."},
+    {q:"What happens when Event Grid cannot deliver an event to a handler?",o:["The event is lost immediately","It retries with backoff and can dead-letter undeliverable events","It blocks the source","It converts to a Service Bus message automatically"],a:1,e:"Event Grid retries with exponential backoff and can route undeliverable events to dead-letter storage."},
+    {q:"In Azure Functions, what is a 'trigger'?",o:["A declarative output connection","What causes the function to run (exactly one per function)","A scaling plan","A secret store"],a:1,e:"A trigger defines what starts the function; each function has exactly one trigger."},
+    {q:"You want a function to write its result to Cosmos DB with minimal SDK boilerplate. What should you use?",o:["An output binding","A second trigger","A KQL query","An Event Grid filter"],a:0,e:"An output binding declaratively sends data to a destination such as Cosmos DB or a queue."},
+    {q:"Which hosting plan lets Azure Functions scale to zero and bills per execution (with possible cold starts)?",o:["Dedicated (App Service) plan","Consumption plan","AKS","Container Registry"],a:1,e:"The Consumption plan is event-driven, scales to zero, and charges per execution; cold starts can occur."},
+    {q:"You need to run a function automatically every night at 2 AM. Which trigger do you use?",o:["HTTP trigger","Timer trigger (CRON)","Blob trigger","Queue trigger"],a:1,e:"A Timer trigger uses a CRON expression to run on a schedule."},
+    {q:"What is the recommended way for an app to read a secret from Azure Key Vault?",o:["Embed the key in the container image","Authenticate with a managed identity and retrieve at runtime","Store it in a public config file","Pass it on the command line"],a:1,e:"Use a managed identity to retrieve secrets at runtime — no stored credentials."},
+    {q:"Which Key Vault features protect against accidental or malicious deletion of secrets?",o:["Soft-delete and purge protection","Sessions and filters","RU/s and TTL","HNSW and IVFFlat"],a:0,e:"Soft-delete retains deleted items for recovery; purge protection blocks permanent deletion during the retention period."},
+    {q:"Where should you centrally manage application settings and feature flags across multiple services?",o:["Azure App Configuration","Azure Container Registry","Azure Event Grid","Azure Service Bus"],a:0,e:"App Configuration centralizes settings and feature flags, with labels and Key Vault references."},
+    {q:"You want App Configuration to store a setting whose value is actually a secret. What should the value be?",o:["A plaintext secret","A Key Vault reference","A KQL query","A container tag"],a:1,e:"App Configuration can hold Key Vault references so secrets stay in Key Vault."},
+    {q:"Which standard should you implement to trace a request end-to-end across containers, queues, and functions?",o:["OpenTelemetry","gRPC","OAuth 2.0","OpenAPI"],a:0,e:"OpenTelemetry provides vendor-neutral distributed tracing, exportable to Azure Monitor/App Insights."},
+    {q:"In distributed tracing, what is a 'span'?",o:["A full end-to-end request","A unit of work within a trace","A KQL operator","A container image layer"],a:1,e:"A trace is composed of spans; each span represents a single operation/unit of work."},
+    {q:"Where do OpenTelemetry SDKs typically export telemetry in an Azure solution?",o:["Azure Monitor / Application Insights","Azure Container Registry","Azure Key Vault","Azure Service Bus"],a:0,e:"Telemetry is exported to Azure Monitor/Application Insights for analysis."},
+    {q:"Which language do you use to analyze logs and metrics in Azure Monitor Log Analytics?",o:["SQL","KQL (Kusto Query Language)","Bicep","YAML"],a:1,e:"KQL is the query language for Log Analytics and Application Insights logs."},
+    {q:"Which KQL snippet returns rows from the last hour?",o:["where timestamp > ago(1h)","summarize count()","project timestamp","render timechart"],a:0,e:"'ago(1h)' produces a relative time; 'where timestamp > ago(1h)' filters the last hour."},
+    {q:"Which KQL operator aggregates rows, e.g., counting failures by result code?",o:["project","summarize","where","render"],a:1,e:"'summarize count() by resultCode' aggregates grouped rows."},
+    {q:"You need a thumbnail-style end-to-end view of a request flowing through multiple microservices. What provides it?",o:["Application Insights end-to-end transaction / application map","Azure Container Registry","Redis Streams","Key Vault logs"],a:0,e:"Application Insights builds an application map and end-to-end transaction view from distributed traces."},
+    {q:"Which AKS object exposes a Deployment to external network traffic?",o:["A ConfigMap","A Service (e.g., type LoadBalancer) or Ingress","A Secret","A namespace"],a:1,e:"A Service of type LoadBalancer (or an Ingress controller) exposes pods to traffic."}
+  ],
+
+  2: [
+    {q:"You want ACR to automatically rebuild an image whenever its base image is patched. What feature provides this?",o:["ACR Tasks with base-image update triggers","Key Vault rotation","KEDA scaling","Event Grid filters"],a:0,e:"ACR Tasks can trigger automatic rebuilds on base-image updates, source commits, or schedules."},
+    {q:"You need full control over networking, node pools, and custom controllers for a multi-container AI workload. Which compute service fits best?",o:["Azure App Service","Azure Container Apps","Azure Kubernetes Service (AKS)","Azure Functions Consumption plan"],a:2,e:"AKS gives full Kubernetes control (node pools, networking, controllers) for complex workloads."},
+    {q:"Which command-line tool builds and pushes an image to ACR in one cloud-side step?",o:["kubectl apply","az acr build","func publish","helm install"],a:1,e:"'az acr build' uses ACR Tasks to build and push the image server-side."},
+    {q:"In Azure Container Apps, how is a containerized API exposed publicly on the internet?",o:["Configure external ingress","Add a dead-letter queue","Enable purge protection","Create a ConfigMap"],a:0,e:"Container Apps ingress can be external (public) or internal (within the environment)."},
+    {q:"You want Container Apps to scale based on the number of messages in a Service Bus queue. What do you configure?",o:["A KEDA scaler for Service Bus","An indexing policy","A Key Vault reference","A point read"],a:0,e:"Container Apps uses KEDA scalers (e.g., Azure Service Bus) to scale on queue depth."},
+    {q:"To A/B test two versions of a Container App by sending part of the traffic to each, you use:",o:["Two registries","Revision traffic splitting","Two Key Vaults","Two consistency levels"],a:1,e:"Multiple active revisions plus traffic weights enable A/B testing."},
+    {q:"How do you increase the number of running replicas of an AKS Deployment named 'api'?",o:["kubectl scale deployment api --replicas=5","az acr build","kubectl logs api","docker tag api"],a:0,e:"'kubectl scale' adjusts the replica count of a Deployment."},
+    {q:"Where are Container Apps logs aggregated for querying?",o:["Azure Key Vault","The Log Analytics workspace tied to the Container Apps environment","Azure Container Registry","Event Grid"],a:1,e:"A Container Apps environment streams logs to its associated Log Analytics workspace."},
+    {q:"To prevent overwriting a published image version in ACR, you enable:",o:["Tag immutability","Soft-delete on Key Vault","Bounded staleness","KEDA"],a:0,e:"Tag immutability stops re-pushing/overwriting an existing tag."},
+    {q:"Which Cosmos DB practice most reduces the RU cost of a frequent lookup by a known key?",o:["Use a cross-partition query","Use a point read with id and partition key","Lower the consistency to Eventual","Add more indexes"],a:1,e:"Point reads by id + partition key are far cheaper than queries."},
+    {q:"To enable semantic search in a Cosmos DB for NoSQL container, you must first:",o:["Define a vector indexing policy and store embeddings on items","Enable sessions","Create a Service Bus topic","Add a dead-letter queue"],a:0,e:"Configure a container vector indexing policy, store embeddings, then query with VectorDistance()."},
+    {q:"The Cosmos DB change feed processor uses which resource to track its progress across consumers?",o:["A lease container","A dead-letter queue","A Key Vault secret","A KEDA scaler"],a:0,e:"The change feed processor stores checkpoints/state in a lease container."},
+    {q:"Which Cosmos DB consistency level offers the strongest guarantee at the cost of higher latency and RU?",o:["Eventual","Session","Strong","Consistent prefix"],a:2,e:"Strong consistency guarantees linearizable reads but has the highest latency/cost."},
+    {q:"To avoid SQL-injection-style issues when querying Cosmos DB from the SDK, you should:",o:["Concatenate user input into the query string","Use parameterized queries","Disable indexing","Use Eventual consistency"],a:1,e:"Parameterized queries safely bind user input."},
+    {q:"In PostgreSQL with pgvector, the embedding column should be declared as:",o:["text","vector(n) where n is the embedding dimension","jsonb","uuid"],a:1,e:"Embeddings are stored in a vector(n) column matching the model's dimension count."},
+    {q:"Compared with HNSW, the IVFFlat pgvector index generally:",o:["Always has higher recall","Builds faster and uses less memory but may need training data","Cannot be used for ANN","Requires Strong consistency"],a:1,e:"IVFFlat is lighter/faster to build but typically lower recall and needs representative data to train lists."},
+    {q:"Vector similarity queries on a large pgvector dataset are slow and memory-bound. A reasonable fix is to:",o:["Reduce compute/memory","Size compute/memory so the index fits in RAM and add an ANN index","Disable pgvector","Use Eventual consistency"],a:1,e:"Vector workloads are memory-heavy; size resources and add an HNSW/IVFFlat index for speed."},
+    {q:"Which Redis pattern checks the cache first and only loads from the database on a miss, then populates the cache?",o:["Cache-aside (lazy loading)","Write-behind only","Pub/Sub","Dead-lettering"],a:0,e:"Cache-aside: read cache → on miss, read source and write to cache."},
+    {q:"Which Service Bus feature guarantees ordered (FIFO) processing of related messages?",o:["Sessions","Topics","Event Grid filters","TTL"],a:0,e:"Message sessions enable ordered, stateful processing of related messages."},
+    {q:"A Service Bus subscription should only receive messages where label = 'urgent'. What do you apply?",o:["A subscription (SQL/correlation) filter","A KEDA scaler","A vector index","A Key Vault reference"],a:0,e:"Subscription filters (SQL or correlation rules) select which messages a subscription receives."},
+    {q:"Which event schema standard does Event Grid support in addition to its native schema?",o:["CloudEvents","OpenAPI","gRPC","GraphQL"],a:0,e:"Event Grid supports the native Event Grid schema and the CNCF CloudEvents schema."},
+    {q:"You must publish your application's own business events for other services to react to. In Event Grid you create:",o:["A custom topic and publish custom events to it","A Service Bus session","A Redis stream","An AKS Service"],a:0,e:"Custom topics let your app publish custom events that subscribers consume."},
+    {q:"A function must run when a message lands on a Service Bus queue. Which trigger do you use?",o:["HTTP trigger","Service Bus trigger","Timer trigger","Blob trigger"],a:1,e:"The Service Bus trigger invokes the function per queued/subscribed message."},
+    {q:"Which Functions hosting option avoids cold starts and supports VNet integration with pre-warmed instances?",o:["Consumption plan","Premium / Flex Consumption plan","Free tier","ACR"],a:1,e:"Premium/Flex Consumption keeps instances warm and adds VNet support."},
+    {q:"How are configuration values like connection strings provided to a deployed Azure Function?",o:["Application settings (environment variables), ideally with Key Vault references","Hard-coded constants","Container image labels","KQL queries"],a:0,e:"Function app settings surface as env vars; secrets should use Key Vault references."},
+    {q:"Which access control approach is recommended for granting an app data-plane access to Key Vault secrets?",o:["Azure RBAC role assignment (e.g., Key Vault Secrets User)","Storing the master key in code","Anonymous access","A public SAS token"],a:0,e:"Azure RBAC role assignments (with managed identity) are the recommended access model."},
+    {q:"You added a secret to App Configuration but it must remain encrypted in Key Vault. The App Configuration entry should be:",o:["A plaintext value","A Key Vault reference","A feature flag","A label only"],a:1,e:"Use a Key Vault reference so the secret stays in Key Vault while config stays centralized."},
+    {q:"In OpenTelemetry, what makes it possible to correlate logs/spans belonging to the same request across services?",o:["A propagated trace (correlation) context/ID","A KEDA scaler","A Redis TTL","An indexing policy"],a:0,e:"Trace context (trace/span IDs) propagates across service boundaries to correlate telemetry."},
+    {q:"Application Insights automatically records calls your service makes to databases and APIs as:",o:["Dependencies","Feature flags","Revisions","Leases"],a:0,e:"Outbound calls are tracked as 'dependencies' in Application Insights."},
+    {q:"Which KQL operator combines rows from two tables on a key?",o:["join","project","render","take"],a:0,e:"'join' merges rows from two tables based on matching columns."},
+    {q:"Which KQL operator selects and renames specific columns?",o:["where","project","summarize","sort"],a:1,e:"'project' chooses (and can rename) the columns to return."},
+    {q:"Which KQL query counts requests grouped by result code?",o:["requests | summarize count() by resultCode","requests | project resultCode","requests | where success == true","requests | render piechart"],a:0,e:"'summarize count() by resultCode' aggregates request counts per code."},
+    {q:"Which statement about the Cosmos DB change feed is correct?",o:["It includes deletes by default","It records creates and updates in order","It is a vector index","It replaces the SDK"],a:1,e:"The change feed captures inserts and updates (not deletes by default), in order per partition."},
+    {q:"To deploy a function app from your local project to Azure, you can run:",o:["kubectl apply -f function.yaml","func azure functionapp publish <app-name>","az acr build","docker run"],a:1,e:"'func azure functionapp publish' deploys the local project to the function app (zip deploy / CI-CD are also valid)."},
+    {q:"Which compute option requires the least operational overhead for a stateless container that occasionally bursts?",o:["AKS with self-managed nodes","Azure Container Apps","A VM scale set","A bare-metal cluster"],a:1,e:"Container Apps is serverless — no cluster to manage — ideal for bursty stateless workloads."},
+    {q:"What is the difference between an input binding and an output binding in Azure Functions?",o:["Input bindings start the function; output bindings stop it","Input bindings bring data into the function; output bindings send data out","They are identical","Both are triggers"],a:1,e:"Input bindings supply data to the function; output bindings write results to a destination."},
+    {q:"You need at-least-once processing where a message stays available if the consumer crashes mid-processing. Which Service Bus receive mode?",o:["Receive-and-delete","Peek-lock (with complete/abandon)","Fire-and-forget","Pub/Sub only"],a:1,e:"Peek-lock locks the message until completed; if processing fails it can be abandoned and redelivered."},
+    {q:"Which is the best service for ingesting millions of telemetry events per second for streaming analytics?",o:["Azure Event Grid","Azure Event Hubs","Azure Key Vault","Azure App Configuration"],a:1,e:"Event Hubs is built for high-throughput event/telemetry streaming; Event Grid is for discrete reactive events."},
+    {q:"How can App Configuration trigger applications to reload settings without a restart?",o:["By disabling Key Vault","Through dynamic refresh, often watching a sentinel key","Only on redeploy","Via Redis TTL"],a:1,e:"App Configuration supports dynamic refresh; a sentinel key signals clients to reload."},
+    {q:"Which Cosmos DB choice most affects whether queries stay single-partition and cheap?",o:["The chosen partition key","The container name","The region name","The TTL value"],a:0,e:"A well-chosen partition key keeps related data together and queries single-partition, reducing RU."},
+    {q:"To reduce pgvector query latency while keeping acceptable recall, you would typically:",o:["Drop all indexes","Create an HNSW index and tune its parameters","Disable connection pooling","Store vectors as text"],a:1,e:"An HNSW index with tuned ef/m parameters speeds ANN search while preserving recall."},
+    {q:"Which Azure service is the right place to keep TLS certificates used by your AI services?",o:["Azure Key Vault","Azure Container Registry","Azure Service Bus","Azure Event Grid"],a:0,e:"Key Vault stores secrets, keys, and certificates centrally and securely."},
+    {q:"A KQL query should show a time-series chart of request counts. Which operator renders it?",o:["render timechart","project timestamp","where success","take 10"],a:0,e:"'render timechart' visualizes a summarized time series."},
+    {q:"Which approach lets a Container App authenticate to Cosmos DB without storing keys?",o:["Embed the primary key in env vars","Use a managed identity with an appropriate RBAC role","Use anonymous access","Put the key in the image"],a:1,e:"Managed identity + RBAC (e.g., Cosmos DB data roles) avoids storing keys."},
+    {q:"What is the primary purpose of a dead-letter destination in Event Grid?",o:["To speed up delivery","To capture events that could not be delivered after retries","To cache embeddings","To scale containers"],a:1,e:"Dead-lettering stores undeliverable events (after retries) for later inspection."}
+  ],
+
+  3: [
+    {q:"A data scientist hands you a Dockerfile and asks for the image to be built in Azure without any local tooling. You should:",o:["Run docker build on your laptop","Use ACR Tasks: az acr build --registry <acr> .","Deploy to AKS first","Create an Event Grid topic"],a:1,e:"ACR Tasks build images server-side directly from the Dockerfile."},
+    {q:"Your containerized inference API receives traffic only a few hours a day and should cost nothing when idle. Which hosting choice is best?",o:["AKS with always-on nodes","Azure Container Apps with min replicas set to 0","A dedicated VM","App Service Premium always-on"],a:1,e:"Container Apps can scale to zero (min replicas 0), eliminating idle cost."},
+    {q:"You need to scale a worker container based on the depth of a Storage queue. Which mechanism do you configure in Container Apps?",o:["A KEDA scale rule for the queue","A Key Vault reference","A vector index","A consistency level"],a:0,e:"KEDA scale rules scale replicas based on queue length and other event sources."},
+    {q:"You must roll back a Container App to the previously working version immediately. What do you use?",o:["Revisions (activate the prior revision / shift traffic)","ACR Tasks","Key Vault rotation","A change feed"],a:0,e:"Container Apps revisions are immutable snapshots; reactivate or shift traffic to the previous revision to roll back."},
+    {q:"You deploy a multi-service app to AKS using several YAML files. The correct command is:",o:["az functionapp publish","kubectl apply -f ./manifests/","docker compose up","helm uninstall"],a:1,e:"'kubectl apply -f' applies manifest files (a directory or individual files) to the cluster."},
+    {q:"An AKS deployment's pods are 'ImagePullBackOff'. Which is the most likely root cause to investigate?",o:["The KQL syntax","Registry authentication / wrong image name or tag","The Redis TTL","The Event Grid filter"],a:1,e:"ImagePullBackOff usually means the cluster can't authenticate to or find the image; check AcrPull role and image/tag."},
+    {q:"For semantic retrieval over JSON product documents already stored in Cosmos DB for NoSQL, you should:",o:["Move everything to Blob storage","Add a vector indexing policy, store embeddings, and query with VectorDistance()","Use Service Bus sessions","Disable indexing entirely"],a:1,e:"Cosmos DB for NoSQL supports native vector search via a vector index and VectorDistance()."},
+    {q:"Your Cosmos DB queries scan all partitions and cost many RUs. The best structural fix is to:",o:["Choose a partition key aligned with your most common query filter","Increase the TTL","Switch SDK languages","Disable the change feed"],a:0,e:"A partition key matching common filters keeps queries single-partition and cheaper."},
+    {q:"An app must read data it just wrote, within the same user session, with minimal cost. Which consistency level is appropriate?",o:["Strong","Session","Eventual","Consistent prefix"],a:1,e:"Session consistency guarantees read-your-writes within a session at lower cost than Strong."},
+    {q:"You want to generate embeddings automatically whenever new documents arrive in Cosmos DB. The cleanest design is:",o:["Poll the container on a timer","A change feed processor (or Functions Cosmos DB trigger) that fires on new items","A nightly export","Manual scripts"],a:1,e:"React to the change feed (e.g., via the Functions Cosmos DB trigger) to process new/updated items."},
+    {q:"In PostgreSQL, the operator commonly used to compute vector distance for similarity ranking is:",o:["<=> (distance operator from pgvector)","LIKE","%","::text"],a:0,e:"pgvector exposes distance operators such as <=> (e.g., cosine/L2) for ORDER BY similarity."},
+    {q:"You implement RAG in PostgreSQL and must restrict results to a category before ranking by similarity. You should:",o:["Filter with WHERE category = '...' and ORDER BY embedding <=> $1","Remove the vector index","Use Strong consistency","Disable pooling"],a:0,e:"Apply a metadata WHERE filter and order by the vector distance for scoped RAG retrieval."},
+    {q:"To support a high-concurrency PostgreSQL vector workload efficiently, you should:",o:["Open a fresh connection per query","Use connection pooling and right-size compute/memory","Store vectors as JSON strings","Disable indexes"],a:1,e:"Pooling plus adequate memory/compute (so the index fits in RAM) sustains throughput."},
+    {q:"You cache the results of an expensive model call in Redis. To bound staleness automatically you should:",o:["Never expire keys","Set a TTL appropriate to data freshness","Store results in ACR","Use a dead-letter queue"],a:1,e:"A TTL bounds how long stale results can be served before re-computation."},
+    {q:"After updating a record whose derived result is cached in Redis, the safest action is to:",o:["Leave the cache as-is","Invalidate (delete) the cache key so it is recomputed","Increase replicas","Switch to Strong consistency"],a:1,e:"Invalidate the key on writes to avoid serving stale cached results."},
+    {q:"Which is the best fit for an in-memory, ultra-low-latency vector similarity lookup?",o:["Azure Blob Storage","Azure Managed Redis with vector indexing","Azure Container Registry","Azure Event Grid"],a:1,e:"Redis vector search offers fast in-memory similarity lookups."},
+    {q:"You need durable, decoupled hand-off of work between a front end and back-end AI processors, with retry and poison-message handling. Choose:",o:["Azure Service Bus queue with a dead-letter queue","Event Grid only","A Redis list with no TTL","Direct HTTP calls"],a:0,e:"Service Bus queues provide durable messaging; the DLQ handles messages that keep failing."},
+    {q:"One uploaded document must notify three independent downstream services. The most appropriate Service Bus construct is:",o:["A single queue","A topic with three subscriptions","A dead-letter queue","A session"],a:1,e:"Topics with multiple subscriptions fan a message out to several consumers."},
+    {q:"You must react when a file is uploaded to Blob Storage and start a processing function. The recommended integration is:",o:["Poll the container every minute","An Event Grid subscription on Blob Created routed to the function","A Redis stream","An AKS cron job"],a:1,e:"Event Grid emits Blob Created events; subscribe and route them to a Function handler."},
+    {q:"To guarantee an event is eventually handled even if the subscriber is temporarily down, Event Grid provides:",o:["Automatic retries with backoff (and optional dead-lettering)","A vector index","A consistency level","A lease container"],a:0,e:"Event Grid retries failed deliveries with exponential backoff and can dead-letter."},
+    {q:"You expose an AI capability as a serverless HTTP endpoint. The right Functions trigger is:",o:["HTTP trigger","Timer trigger","Blob trigger","Service Bus trigger"],a:0,e:"An HTTP-triggered function exposes a callable REST endpoint."},
+    {q:"A function should write each processed result to a Service Bus queue with minimal code. Use:",o:["A Service Bus output binding","A second trigger","A KQL query","A Key Vault reference"],a:0,e:"An output binding sends the function's result to the queue declaratively."},
+    {q:"Which trigger lets a function process items from a Service Bus topic subscription?",o:["Service Bus trigger (configured for the topic/subscription)","HTTP trigger","Timer trigger","Event Grid trigger only"],a:0,e:"The Service Bus trigger can bind to a queue or a topic subscription."},
+    {q:"You want the simplest deployment that auto-scales a function with no servers to manage and pay-per-use billing. Choose:",o:["AKS","The Consumption hosting plan","A dedicated VM","On-prem hosting"],a:1,e:"The Consumption plan auto-scales (including to zero) and bills per execution."},
+    {q:"To avoid putting a storage account connection string in your code, you should:",o:["Store it in Key Vault and access via managed identity","Email it to the team","Hard-code it","Put it in the Dockerfile"],a:0,e:"Key Vault + managed identity removes secrets from code/config."},
+    {q:"Security policy requires regularly changing credentials with zero downtime. Key Vault supports this via:",o:["Secret rotation (with versioning)","Tag immutability","KEDA scaling","CloudEvents"],a:0,e:"Key Vault supports scheduled rotation; consumers retrieve the current secret version."},
+    {q:"You want to toggle a new feature on for 10% of users without redeploying. Use:",o:["App Configuration feature flags","ACR tags","Service Bus sessions","Redis TTL"],a:0,e:"App Configuration feature flags enable runtime toggling and progressive rollout."},
+    {q:"A centralized config service should keep its secret values in Key Vault. App Configuration achieves this with:",o:["Key Vault references","Plaintext values","A vector index","A dead-letter queue"],a:0,e:"App Configuration Key Vault references keep secrets in Key Vault while centralizing config."},
+    {q:"To follow a single user request as it flows through an API, a queue, and a worker, you implement:",o:["Distributed tracing with OpenTelemetry","Only local file logging","A bigger Redis cache","A second registry"],a:0,e:"OpenTelemetry distributed tracing correlates the request across all hops."},
+    {q:"Telemetry from OpenTelemetry-instrumented services should be sent to which Azure target for analysis?",o:["Application Insights / Azure Monitor","Azure Container Registry","Azure Key Vault","Azure Service Bus"],a:0,e:"Export OTel data to Application Insights/Azure Monitor."},
+    {q:"You must find all failed dependency calls in the last 30 minutes. A correct KQL approach is:",o:["dependencies | where success == false and timestamp > ago(30m)","dependencies | render piechart","requests | take 5","traces | project message"],a:0,e:"Filter the dependencies table by success == false and a relative time window."},
+    {q:"Which KQL operator would you use to compute the average request duration per operation name?",o:["summarize avg(duration) by operation_Name","project duration","where duration > 0","render barchart"],a:0,e:"'summarize avg(duration) by operation_Name' aggregates the average per group."},
+    {q:"A function must run on a schedule using a CRON expression. The correct trigger is:",o:["Timer trigger","Queue trigger","HTTP trigger","Blob trigger"],a:0,e:"A Timer trigger runs on a CRON schedule."},
+    {q:"Which statement best distinguishes Service Bus from Event Grid?",o:["They are identical","Service Bus handles commands/work (messages) reliably; Event Grid distributes reactive event notifications","Event Grid stores secrets","Service Bus renders charts"],a:1,e:"Service Bus = messages/work with ordering and transactions; Event Grid = lightweight reactive events."},
+    {q:"You need approximate nearest-neighbor search on millions of embeddings in PostgreSQL with the best recall. Create:",o:["A B-tree index","An HNSW index","A hash index","No index"],a:1,e:"HNSW gives high-recall ANN performance for large vector sets."},
+    {q:"To reduce RU consumption for write-heavy Cosmos DB containers that rarely query most fields, you should:",o:["Index everything","Exclude rarely-queried paths in the indexing policy","Use Strong consistency","Increase TTL"],a:1,e:"Excluding unused paths reduces indexing/write RU cost."},
+    {q:"Which managed identity benefit applies when a Function reads from Key Vault?",o:["No secret/credential is stored in the function app","It increases RU/s","It enables KEDA","It renders KQL charts"],a:0,e:"Managed identities let the function authenticate to Key Vault without storing credentials."},
+    {q:"A subscription should receive only events whose subject begins with '/blobServices/.../logs/'. You configure:",o:["A subject-prefix filter on the event subscription","A Redis TTL","A Cosmos partition key","A KEDA scaler"],a:0,e:"Event Grid subscriptions support subject prefix/suffix and event-type filters."},
+    {q:"To keep a Premium Function warm and connected to a private network, you rely on:",o:["The Premium/Flex plan with pre-warmed instances and VNet integration","The free tier","ACR Tasks","A dead-letter queue"],a:0,e:"Premium/Flex Consumption provides pre-warmed instances and VNet integration."},
+    {q:"Which Cosmos DB operation is best for reacting to changes without polling the whole container?",o:["The change feed","A cross-partition scan","A nightly full export","A LIKE query"],a:0,e:"The change feed streams changes efficiently, avoiding full scans/polling."},
+    {q:"You must analyze container platform logs centrally. Container Apps and AKS both send logs to:",o:["Azure Monitor Log Analytics","Azure Key Vault","Azure Container Registry","Azure Event Grid"],a:0,e:"Both integrate with Azure Monitor/Log Analytics for centralized log querying via KQL."},
+    {q:"Which is the correct order of a cache-aside read in Redis?",o:["Write source first, then never read cache","Check cache → on miss read source → populate cache → return","Always read source and ignore cache","Delete the key before every read"],a:1,e:"Cache-aside: check cache, on miss load from source, populate cache, return the value."},
+    {q:"A message must not be processed more than once and ordering matters for a customer's events. You should enable:",o:["Service Bus sessions (with appropriate dedup/lock handling)","Event Grid only","Redis pub/sub","Anonymous queues"],a:0,e:"Sessions provide ordered, stateful processing; Service Bus also supports duplicate detection."},
+    {q:"To store and query application configuration consistently across dev/test/prod, App Configuration uses:",o:["Labels to separate per-environment values","A vector index","A dead-letter queue","A lease container"],a:0,e:"Labels let one App Configuration store hold environment-specific values."},
+    {q:"Which combination best implements a secure, observable, event-driven AI pipeline on Azure?",o:["Hard-coded secrets, no logging, synchronous calls","Key Vault + managed identity for secrets, Service Bus/Event Grid for events, OpenTelemetry → App Insights for tracing","Public keys in code and local logs only","A single VM with no monitoring"],a:1,e:"Secrets via Key Vault/managed identity, async via Service Bus/Event Grid, and OTel→App Insights tracing is the recommended, exam-aligned pattern."}
+  ]
+};
+
+/* ============================================================
+   EXAM ENGINE  (120-minute timer for AI-200)
+   ============================================================ */
+const PASS = 70;
+const DURATION = 120 * 60;
+const LS_BEST = "ai200_best_v1";
+
+let state = { set:1, current:0, answers:{}, flags:{}, remaining:DURATION, timerId:null, finished:false };
+
+function loadBest(){ try { return JSON.parse(localStorage.getItem(LS_BEST)) || {}; } catch(e){ return {}; } }
+function saveBest(setNo, pct){ const b=loadBest(); if(b[setNo]===undefined||pct>b[setNo]){ b[setNo]=pct; localStorage.setItem(LS_BEST, JSON.stringify(b)); } }
+function showBest(){ const v=loadBest()[state.set]; document.getElementById('bestScore').textContent = (v===undefined?'—':v+'%'); }
+
+function buildSetSelector(){
+  const wrap=document.getElementById('setSelect'); wrap.innerHTML='';
+  [1,2,3].forEach(n=>{
+    const btn=document.createElement('button');
+    btn.textContent='Set '+n; btn.className=(n===state.set?'active':'');
+    btn.onclick=()=>{ state.set=n; buildSetSelector(); showBest(); };
+    wrap.appendChild(btn);
+  });
+}
+
+document.getElementById('beginBtn').onclick=startExam;
+function startExam(){
+  state.current=0; state.answers={}; state.flags={}; state.remaining=DURATION; state.finished=false;
+  document.getElementById('quizStart').style.display='none';
+  document.getElementById('quizResults').style.display='none';
+  document.getElementById('quizExam').style.display='block';
+  document.getElementById('examSetLabel').textContent='Set '+state.set;
+  buildPalette(); renderQuestion(); startTimer();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function startTimer(){
+  if(state.timerId) clearInterval(state.timerId);
+  updateTimerUI();
+  state.timerId=setInterval(()=>{ state.remaining--; updateTimerUI(); if(state.remaining<=0){ clearInterval(state.timerId); finishExam(true);} },1000);
+}
+function updateTimerUI(){
+  const el=document.getElementById('timer');
+  const m=Math.floor(state.remaining/60), s=state.remaining%60;
+  el.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  el.classList.toggle('warn', state.remaining<=600 && state.remaining>120);
+  el.classList.toggle('danger', state.remaining<=120);
+}
+
+function buildPalette(){
+  const p=document.getElementById('palette'); p.innerHTML='';
+  QUIZ[state.set].forEach((_,i)=>{ const b=document.createElement('button'); b.textContent=i+1; b.onclick=()=>{state.current=i;renderQuestion();}; p.appendChild(b); });
+  refreshPalette();
+}
+function refreshPalette(){
+  const btns=document.getElementById('palette').children;
+  for(let i=0;i<btns.length;i++){
+    btns[i].classList.toggle('answered', state.answers[i]!==undefined);
+    btns[i].classList.toggle('current', i===state.current);
+    btns[i].classList.toggle('flagged', !!state.flags[i]);
+  }
+}
+
+function renderQuestion(){
+  const set=QUIZ[state.set], i=state.current, item=set[i];
+  let html='<div class="q-num">Question '+(i+1)+' of '+set.length+'</div>';
+  html+='<div class="q-text">'+escapeHtml(item.q)+'</div><div class="options">';
+  item.o.forEach((opt,oi)=>{
+    const sel=state.answers[i]===oi?' selected':'';
+    html+='<button class="opt-btn'+sel+'" data-oi="'+oi+'"><span class="ltr">'+String.fromCharCode(65+oi)+'.</span><span>'+escapeHtml(opt)+'</span></button>';
+  });
+  html+='</div>';
+  const box=document.getElementById('qBox'); box.innerHTML=html;
+  box.querySelectorAll('.opt-btn').forEach(b=>{ b.onclick=()=>{ state.answers[i]=parseInt(b.dataset.oi,10); renderQuestion(); }; });
+
+  document.getElementById('flagBtn').classList.toggle('on', !!state.flags[i]);
+  document.getElementById('prevBtn').disabled=(i===0);
+  document.getElementById('nextBtn').disabled=(i===set.length-1);
+  refreshPalette(); updateMeta();
+}
+function updateMeta(){
+  const total=QUIZ[state.set].length, n=Object.keys(state.answers).length;
+  document.getElementById('answeredCount').textContent=n+' / '+total+' answered';
+  document.getElementById('progbar').style.width=(n/total*100)+'%';
+}
+
+document.getElementById('prevBtn').onclick=()=>{ if(state.current>0){state.current--;renderQuestion();} };
+document.getElementById('nextBtn').onclick=()=>{ if(state.current<QUIZ[state.set].length-1){state.current++;renderQuestion();} };
+document.getElementById('flagBtn').onclick=()=>{ state.flags[state.current]=!state.flags[state.current]; renderQuestion(); };
+document.getElementById('submitBtn').onclick=()=>{
+  const total=QUIZ[state.set].length, n=Object.keys(state.answers).length, un=total-n;
+  let msg='Submit the exam?'; if(un>0) msg='You have '+un+' unanswered question(s). Submit anyway?';
+  if(confirm(msg)) finishExam(false);
+};
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('quizExam').style.display==='none') return;
+  if(document.getElementById('quiz').classList.contains('active')===false) return;
+  if(e.key==='ArrowRight') document.getElementById('nextBtn').click();
+  if(e.key==='ArrowLeft') document.getElementById('prevBtn').click();
+  if(e.key.toLowerCase()==='f') document.getElementById('flagBtn').click();
+});
+
+function finishExam(auto){
+  if(state.finished) return; state.finished=true;
+  if(state.timerId) clearInterval(state.timerId);
+  const set=QUIZ[state.set];
+  let correct=0,wrong=0,blank=0;
+  set.forEach((item,i)=>{ if(state.answers[i]===undefined) blank++; else if(state.answers[i]===item.a) correct++; else wrong++; });
+  const total=set.length, pct=Math.round(correct/total*100), passed=pct>=PASS;
+  saveBest(state.set,pct);
+
+  document.getElementById('quizExam').style.display='none';
+  document.getElementById('quizResults').style.display='block';
+  const big=document.getElementById('scoreBig'); big.textContent=pct+'%'; big.className='score-big '+(passed?'pass':'fail');
+  const pt=document.getElementById('passText'); pt.textContent=passed?'✓ PASS':'✗ Did not pass'; pt.style.color=passed?'var(--green)':'var(--red)';
+  const used=DURATION-state.remaining, um=Math.floor(used/60), us=used%60;
+  document.getElementById('timeUsed').textContent=(auto?'Time expired — auto-submitted. ':'')+'Time used: '+um+'m '+String(us).padStart(2,'0')+'s · Scaled score ≈ '+Math.round(pct/100*1000)+' / 1000';
+  document.getElementById('rCorrect').textContent=correct;
+  document.getElementById('rWrong').textContent=wrong;
+  document.getElementById('rBlank').textContent=blank;
+  document.getElementById('rTotal').textContent=total;
+  document.getElementById('reviewArea').innerHTML='';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+document.getElementById('reviewBtn').onclick=renderReview;
+function renderReview(){
+  const set=QUIZ[state.set], area=document.getElementById('reviewArea');
+  let html='<h2 class="section-title">Answer review — Set '+state.set+'</h2>';
+  set.forEach((item,i)=>{
+    const sel=state.answers[i];
+    html+='<div class="quiz-q"><div class="q-num">Question '+(i+1)+(sel===undefined?' · (unanswered)':'')+'</div>';
+    html+='<div class="q-text">'+escapeHtml(item.q)+'</div><div class="options">';
+    item.o.forEach((opt,oi)=>{
+      let cls='opt-btn'; let mark='';
+      if(oi===item.a){ cls+=' correct'; mark=' ✓'; }
+      else if(oi===sel){ cls+=' wrong'; mark=' ✗'; }
+      html+='<div class="'+cls+'"><span class="ltr">'+String.fromCharCode(65+oi)+'.</span><span>'+escapeHtml(opt)+mark+'</span></div>';
+    });
+    html+='</div><div class="explanation"><strong>Explanation:</strong> '+escapeHtml(item.e)+'</div></div>';
+  });
+  area.innerHTML=html; area.scrollIntoView({behavior:'smooth'});
+}
+document.getElementById('retryBtn').onclick=startExam;
+document.getElementById('backSetsBtn').onclick=()=>{
+  document.getElementById('quizResults').style.display='none';
+  document.getElementById('quizStart').style.display='block';
+  showBest(); window.scrollTo({top:0,behavior:'smooth'});
+};
+
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+buildSetSelector();
+showBest();
+</script>
+</body>
+</html>
